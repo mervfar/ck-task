@@ -10,8 +10,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -20,6 +18,7 @@ import org.springframework.test.web.client.MockRestServiceServer;
 
 import java.util.stream.Stream;
 
+import static com.checkout.payment.gateway.bankclient.BankClientTestData.CLOCK;
 import static com.checkout.payment.gateway.bankclient.BankClientTestData.DECLINED_BODY;
 import static com.checkout.payment.gateway.bankclient.BankClientTestData.EMPTY;
 import static com.checkout.payment.gateway.bankclient.BankClientTestData.MASKED_JSON;
@@ -34,23 +33,19 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
-@DataJpaTest
 class RestIBankClientTest {
 
-    private static final String   BASE_URL            = "http://bank";
-    private static final String   PAYMENTS_URL        = BASE_URL + PAYMENTS_PATH;
-    private static final String   AUTH_CODE           = "0bb07405-6d44-4b50-a14f-7ae0beff13ad";
-    private static final String   AUTHORIZED_BODY     = "{\"authorized\":true,\"authorization_code\":\"" + AUTH_CODE + "\"}";
-    private static final String   BAD_REQUEST_BODY    = "bad request";
-    private static final String   INVALID_JSON_BODY   = "not json";
-    private static final String   EMPTY_JSON_BODY     = "{}";
-    private static final String   NULL_JSON_BODY      = "null";
-    private static final String   CALL_FAILED_MESSAGE = "Bank call failed for payment " + PAYMENT_ID;
-    private static final String[] NULLABLE_FIELDS     = {"response", "errorMessage"};
-    private static final String[] VARYING_FIELDS      = {"id", "durationMs", "createdAt"};
+    private static final String BASE_URL            = "http://bank";
+    private static final String PAYMENTS_URL        = BASE_URL + PAYMENTS_PATH;
+    private static final String AUTH_CODE           = "0bb07405-6d44-4b50-a14f-7ae0beff13ad";
+    private static final String AUTHORIZED_BODY     = "{\"authorized\":true,\"authorization_code\":\"" + AUTH_CODE + "\"}";
+    private static final String BAD_REQUEST_BODY    = "bad request";
+    private static final String INVALID_JSON_BODY   = "not json";
+    private static final String EMPTY_JSON_BODY     = "{}";
+    private static final String NULL_JSON_BODY      = "null";
+    private static final String CALL_FAILED_MESSAGE = "Bank call failed for payment " + PAYMENT_ID;
 
-    @Autowired
-    private BankRequestLogRepository bankRequestLogRepository;
+    private final BankRequestLogRepository bankRequestLogRepository = new BankRequestLogRepository();
 
     private MockRestServiceServer bank;
     private RestIBankClient       bankClient;
@@ -59,7 +54,7 @@ class RestIBankClientTest {
     void setUp() {
         var restTemplate = new RestTemplateBuilder().rootUri(BASE_URL).build();
         bank       = MockRestServiceServer.bindTo(restTemplate).build();
-        bankClient = new RestIBankClient(restTemplate, new ObjectMapper(), bankRequestLogRepository);
+        bankClient = new RestIBankClient(restTemplate, new ObjectMapper(), bankRequestLogRepository, CLOCK);
     }
 
     @ParameterizedTest
@@ -113,22 +108,20 @@ class RestIBankClientTest {
     }
 
     private void assertLogged(HttpStatus status, String response, String errorMessage) {
+        var actual   = bankRequestLogRepository.get(PAYMENT_ID).orElseThrow();
         var expected = BankRequestLog.builder()
                 .paymentId(PAYMENT_ID)
                 .request(MASKED_JSON)
                 .response(response)
                 .httpStatus(status.value())
                 .errorMessage(errorMessage)
+                .durationMs(actual.getDurationMs())
+                .createdAt(CLOCK.instant())
                 .build();
 
-        bankRequestLogRepository.flush();
         bank.verify();
-        assertThat(bankRequestLogRepository.findByPaymentId(PAYMENT_ID))
-                .singleElement()
-                .satisfies(actual -> assertThat(actual).hasNoNullFieldsOrPropertiesExcept(NULLABLE_FIELDS))
-                .usingRecursiveComparison()
-                .ignoringFields(VARYING_FIELDS)
-                .isEqualTo(expected);
+        assertThat(actual).isEqualTo(expected);
+        assertThat(actual.getDurationMs()).isNotNull();
     }
 
 }

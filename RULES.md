@@ -34,6 +34,6 @@ These rules apply to everyone working on this project, including AI assistants.
 ## Payments
 
 18. **Protect card data.** Never store or log the full card number or the CVV. Keep only the last four digits.
-19. **Log every bank call in the database.** Save the masked request before the call, then update the row with the response, status, error and duration.
+19. **Log every bank call.** Save the masked request in `BankRequestLogRepository` before the call, then update it with the response, status, error and duration.
 20. **Unknown is not declined.** Never record a timeout or bank error as `Declined`, and never resend the payment automatically.
 21. **Validate before calling the bank.** The gateway rejects invalid requests itself, because the bank simulator accepts bad values.

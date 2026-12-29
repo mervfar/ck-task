@@ -8,19 +8,18 @@ import com.checkout.payment.gateway.bankclient.repository.BankRequestLogReposito
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
-@Slf4j
 public class RestIBankClient implements IBankClient {
 
     private static final String PAYMENTS_PATH    = "/payments";
@@ -31,13 +30,16 @@ public class RestIBankClient implements IBankClient {
     private final RestTemplate             restTemplate;
     private final ObjectMapper             objectMapper;
     private final BankRequestLogRepository bankRequestLogRepository;
+    private final Clock                    clock;
 
     @Override
     public BankPaymentResponse authorize(UUID paymentId, BankPaymentRequest request) {
-        var requestLog = bankRequestLogRepository.save(BankRequestLog.builder()
+        var requestLog = BankRequestLog.builder()
                 .paymentId(paymentId)
                 .request(objectMapper.valueToTree(request.masked()).toString())
-                .build());
+                .createdAt(clock.instant())
+                .build();
+        bankRequestLogRepository.add(requestLog);
         var startedAt = System.nanoTime();
         try {
             return send(request, requestLog);
@@ -46,7 +48,7 @@ public class RestIBankClient implements IBankClient {
             throw new BankClientException(CALL_FAILED + paymentId, ex);
         } finally {
             requestLog.setDurationMs(Duration.ofNanos(System.nanoTime() - startedAt).toMillis());
-            saveOutcome(requestLog);
+            bankRequestLogRepository.add(requestLog);
         }
     }
 
@@ -69,14 +71,6 @@ public class RestIBankClient implements IBankClient {
         return Optional.ofNullable(objectMapper.readValue(content, BankPaymentResponse.class))
                 .filter(response -> response.authorized() != null)
                 .orElseThrow(() -> new RestClientException(INVALID_RESPONSE));
-    }
-
-    private void saveOutcome(BankRequestLog requestLog) {
-        try {
-            bankRequestLogRepository.save(requestLog);
-        } catch (RuntimeException ex) {
-            log.error("Bank call outcome could not be saved for payment {}", requestLog.getPaymentId(), ex);
-        }
     }
 
 }

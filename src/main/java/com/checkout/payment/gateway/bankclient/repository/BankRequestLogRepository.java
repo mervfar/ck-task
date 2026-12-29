@@ -1,13 +1,24 @@
 package com.checkout.payment.gateway.bankclient.repository;
 
 import com.checkout.payment.gateway.bankclient.model.BankRequestLog;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
-public interface BankRequestLogRepository extends JpaRepository<BankRequestLog, UUID> {
+@Repository
+public class BankRequestLogRepository {
 
-    List<BankRequestLog> findByPaymentId(UUID paymentId);
+    private final Map<UUID, BankRequestLog> requestLogs = new ConcurrentHashMap<>();
+
+    public void add(BankRequestLog requestLog) {
+        requestLogs.put(requestLog.getPaymentId(), requestLog);
+    }
+
+    public Optional<BankRequestLog> get(UUID paymentId) {
+        return Optional.ofNullable(requestLogs.get(paymentId));
+    }
 
 }

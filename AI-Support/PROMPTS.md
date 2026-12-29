@@ -433,3 +433,35 @@ Answer: `POST /payment` works: it validates the payload first, and only valid re
 The plan is saved as `AI-Support/plans/02-post-payment-endpoint.md`. Nothing is committed, and there are new files to include when you commit.
 
 The next step is to call the bank from `processPayment`, store the payment and return `Authorized` or `Declined`. Do you want me to plan that?
+
+---
+
+2026-12-30 01:07:44 EET  
+Question: For making project and task a bit clear, lets remove H2 db and put hashmap style in-memory storage (Like in PaymentsRepository) instead  
+Answer: H2 is gone, and the bank request logs are now kept in memory, the same way `PaymentsRepository` works. This also fits the challenge, which says a real database isn't needed. `./gradlew clean check` passes with 100% coverage, and the app starts and accepts a payment request.
+
+**What changed**
+- **`BankRequestLogRepository`** is now a simple class with `add` and `get(paymentId)`. It uses `ConcurrentHashMap`, because several requests can write to it at once.
+- **`BankRequestLog`** is a plain object with no database annotations. It no longer has its own ID, because each payment has one log.
+- **`RestIBankClient`** still saves the masked request before the call and the result after it. I removed the code that handled a database failure.
+- **Configuration:** the H2 and JPA dependencies and all database settings are gone. The separate test `application.properties` only existed for the database, so I deleted it too.
+- **Tests:** the two database failure tests are gone, because that can't happen any more.
+- **`RULES.md`:** rule 19 said to log bank calls "in the database". It now says to use `BankRequestLogRepository`.
+
+**The trade-off:** logs are lost when the app stops, and there's no H2 console to look at them.
+
+**One thing to fix next:** `PaymentsRepository` still uses a plain `HashMap`, which isn't safe when several payments are stored at once. That will matter once `POST /payment` stores payments, so I'd change it in that step.
+
+Nothing is committed. The old database file, `data/gateway.mv.db`, is still on your disk. I checked it and its log table is empty, but your app created it, so I left it and its `.gitignore` entry alone.
+
+Do you want me to delete the `data/` folder and remove its entry from `.gitignore`?
+
+---
+
+2026-12-30 01:09:12 EET  
+Question: yes delete the data folder and remove it from gitignore  
+Answer: Done. I deleted the `data/` folder, which only held the old H2 database file, and removed its entry from `.gitignore`. Nothing from H2 is left in the code or configuration.
+
+Nothing is committed.
+
+Next is connecting `processPayment` to the bank, so `POST /payment` stores the payment and returns `Authorized` or `Declined`. Do you want me to plan that?
