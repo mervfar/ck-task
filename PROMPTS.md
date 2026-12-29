@@ -61,3 +61,24 @@ Answer: `PROMPTS.md` now logs my answers as well as your prompts. The side answe
 Each entry has the date and time on the first line, your question on the second and my answer from the third, with a `---` line between entries. I converted the five earlier entries too, using the prompts, answers and send times from the session transcript. This also corrected the time on entry 5 by a few seconds. This request is entry 6.
 
 Answers are logged in full, so the file will grow quickly. If you'd rather have short summaries, tell me and I'll switch. I updated the saved memory with the new format, and nothing is committed.
+
+---
+
+2026-12-29 22:00:15 EET  
+Question: check my project and tell me if I need to use slf4j as an annotion  
+Answer: You don't need `@Slf4j`, but I recommend it here. Your current loggers work correctly, and the annotation generates the same kind of logger field at compile time. You already use Lombok (`@RequiredArgsConstructor`, `@Getter`, `@Setter`), so it would be consistent and needs no new dependency.
+
+Only two classes log anything, so only these need it:
+- `PaymentGatewayService` (`src/main/java/com/checkout/payment/gateway/service/PaymentGatewayService.java:18`)
+- `CommonExceptionHandler` (`src/main/java/com/checkout/payment/gateway/exception/CommonExceptionHandler.java:14`)
+
+In each one:
+1. Add `@Slf4j` to the class, with `import lombok.extern.slf4j.Slf4j;`.
+2. Remove the `LOG` field and the `Logger` and `LoggerFactory` imports.
+3. Change `LOG.` to `log.`, because Lombok names the field `log` by default.
+
+Don't add it to the controller, repository or models unless they start logging something.
+
+While you're in those lines, the debug message in `PaymentGatewayService` has a typo: "access to to payment".
+
+I haven't changed any code. Do you want me to apply this to both classes?
