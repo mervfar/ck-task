@@ -242,3 +242,77 @@ There are now 18 rules, and the old rules 12 to 17 each moved up by one.
 To make the rule work the same for everyone, I suggest adding an `.editorconfig` that describes your current IntelliJ style, including the field alignment. IntelliJ applies it when you reformat, and any AI assistant can read it. It needs no new dependency.
 
 Nothing is committed. Do you want me to create that `.editorconfig` in the root folder?
+
+---
+
+2026-12-29 23:08:38 EET  
+Question: now check gradle file and export version numbers in a seperated scope so that it can be readable and maintainable easyly  
+Answer: All dependency, plugin and Java versions now live in one place, `gradle/libs.versions.toml`, and `build.gradle` refers to them by name:
+
+```toml
+[versions]
+java                         = "17"
+lombok                       = "1.18.48"
+spring-boot                  = "3.1.5"
+spring-dependency-management = "1.0.15.RELEASE"
+springdoc                    = "2.2.0"
+```
+
+To upgrade something, you change one line there. Lombok's version was repeated four times in `build.gradle`, and now it's written once.
+
+- **Why not an `ext` block in `build.gradle`:** the `plugins` section can't read versions from one, so the Spring Boot version would have stayed separate. This file is Gradle's built-in version catalog, and it covers both plugins and libraries.
+- **No version listed for H2 and the Spring starters:** Spring Boot picks versions that work together, so they follow the `spring-boot` line.
+
+Nothing changed in what gets built: the resolved dependencies are identical before and after, and `./gradlew clean check` passes. I kept every version as it was. Nothing is committed, and `gradle/libs.versions.toml` is a new file, so include it in your commit or the build will fail for others.
+
+---
+
+2026-12-29 23:11:33 EET  
+Question: no, use extra properties extension and those versions should be inside the build.gradle file still, they have to be inside ext{} tags  
+Answer: Done. All five versions are now in one `ext {}` block at the top of `build.gradle`, and I removed `gradle/libs.versions.toml`:
+
+```groovy
+buildscript {
+    ext {
+        javaVersion                       = '17'
+        lombokVersion                     = '1.18.48'
+        springBootVersion                 = '3.1.5'
+        springDependencyManagementVersion = '1.0.15.RELEASE'
+        springdocVersion                  = '2.2.0'
+    }
+    ...
+}
+```
+
+**Why it's inside `buildscript`:** Gradle's `plugins {}` block can't read `ext` values. To keep the two Spring plugin versions in `ext` as well, I load those plugins through `buildscript` and turn them on with `apply plugin`. Only `id 'java'` is left in `plugins {}`.
+
+The app's dependencies are identical to before, and `./gradlew clean check` passes. Nothing is committed.
+
+**One misleading version:** `springDependencyManagementVersion` says `1.0.15.RELEASE`, but Gradle actually uses `1.1.3`, because Spring Boot 3.1.5 requires that newer version. It was already like this before my change. I'd set it to `1.1.3` so the file shows what's really used, and the build would stay the same.
+
+Do you want me to change `springDependencyManagementVersion` to `1.1.3` in `build.gradle`?
+
+---
+
+2026-12-29 23:13:58 EET  
+Question: yes change it to 1.1.3 and check if there is anymore misleading versions  
+Answer: I changed `springDependencyManagementVersion` to `1.1.3`. The resolved dependencies are the same as before, and `./gradlew clean check` passes.
+
+I then compared every declared version with what's really used, and found two more misleading ones:
+
+| Version | Declared | Really used | Misleading? |
+|---|---|---|---|
+| Lombok | 1.18.48 | 1.18.48 | No |
+| Spring Boot | 3.1.5 | 3.1.5 | No |
+| Dependency management plugin | 1.1.3 | 1.1.3 | No, fixed now |
+| springdoc | 2.2.0 | 2.2.0 | No |
+| Gradle wrapper | 8.2.1 | 8.2.1 | No |
+| **Java** | 17 | **JDK 21** on your machine | **Partly** |
+| **`version: "3.8"` in `docker-compose.yml`** | 3.8 | Ignored | **Yes** |
+
+- **Java:** the compiled classes do target Java 17, but Gradle compiles and tests with your JDK 21. Code using a Java 21-only method would pass here and then fail on Java 17, which the README requires. The fix is to replace `sourceCompatibility` with a Gradle toolchain that uses `javaVersion`. You already have JDK 17 installed.
+- **Docker Compose:** your version of Compose ignores that line and warns that it's obsolete. The fix is to delete it.
+
+I haven't made either of these two changes, and nothing is committed.
+
+Do you want me to switch `build.gradle` to a Java 17 toolchain and remove the `version` line from `docker-compose.yml`?
