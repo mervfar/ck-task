@@ -465,3 +465,23 @@ Answer: Done. I deleted the `data/` folder, which only held the old H2 database 
 Nothing is committed.
 
 Next is connecting `processPayment` to the bank, so `POST /payment` stores the payment and returns `Authorized` or `Declined`. Do you want me to plan that?
+
+---
+
+2026-12-30 01:39:58 EET  
+Question: who is throwing HttpMessageNotReadableException ?  
+Answer: Spring throws it, not our code. It happens when Spring can't turn the request body into a `PostPaymentRequest`, before `postPayment` in the controller runs:
+
+1. A request arrives at `POST /payment`.
+2. Because of `@RequestBody`, Spring asks its JSON converter (`MappingJackson2HttpMessageConverter`) to read the body.
+3. Jackson fails to parse it, and the converter wraps that error in `HttpMessageNotReadableException`.
+4. `CommonExceptionHandler.handleUnreadableRequest()` catches it and returns 400 `Rejected`.
+
+**What triggers it**
+- Broken JSON, such as `{"card_number":`
+- A wrong type, such as `"amount": 10.5` or `"expiry_month": "abc"`
+- An empty body. Here Spring throws it directly, because `@RequestBody` is required by default.
+
+**How it differs from `PaymentValidationException`:** that one is ours. `PaymentRequestValidator` throws it when the JSON was read fine but the values are wrong, such as month 13.
+
+Without our handler, Spring would still return 400, but in its own error format instead of our `Rejected` response.

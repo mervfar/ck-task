@@ -8,6 +8,7 @@ import com.checkout.payment.gateway.bankclient.repository.BankRequestLogReposito
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -23,7 +24,6 @@ import java.util.UUID;
 public class RestIBankClient implements IBankClient {
 
     private static final String PAYMENTS_PATH    = "/payments";
-    private static final String EMPTY_BODY       = "";
     private static final String CALL_FAILED      = "Bank call failed for payment ";
     private static final String INVALID_RESPONSE = "Bank response has no authorization decision";
 
@@ -67,7 +67,7 @@ public class RestIBankClient implements IBankClient {
     }
 
     private BankPaymentResponse parse(String body) throws JsonProcessingException {
-        var content = Optional.ofNullable(body).orElse(EMPTY_BODY);
+        var content = Optional.ofNullable(body).orElse(Strings.EMPTY);
         return Optional.ofNullable(objectMapper.readValue(content, BankPaymentResponse.class))
                 .filter(response -> response.authorized() != null)
                 .orElseThrow(() -> new RestClientException(INVALID_RESPONSE));

@@ -7,7 +7,7 @@ import java.util.List;
 @Getter
 public class PaymentValidationException extends RuntimeException {
 
-    private static final String SEPARATOR = "; ";
+    private static final String SEPARATOR = ";";
 
     private final List<String> errors;
 

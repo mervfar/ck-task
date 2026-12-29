@@ -25,7 +25,7 @@ public class PaymentRequestValidator {
     private static final String  INVALID_CURRENCY     = "Currency must be one of ";
     private static final String  INVALID_AMOUNT       = "Amount must be a whole number greater than 0";
     private static final String  INVALID_CVV          = "CVV must be 3 or 4 digits";
-    private static final String  CURRENCY_SEPARATOR   = ", ";
+    private static final String  CURRENCY_SEPARATOR   = ",";
 
     private final Clock        clock;
     private final List<String> supportedCurrencies;

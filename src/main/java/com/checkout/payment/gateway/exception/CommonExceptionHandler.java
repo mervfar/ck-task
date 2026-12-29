@@ -18,15 +18,16 @@ public class CommonExceptionHandler {
 
     private static final String UNREADABLE_REQUEST = "Request body is not valid JSON or has a field of the wrong type";
 
-    @ExceptionHandler(EventProcessingException.class)
-    public ResponseEntity<ErrorResponse> handleException(EventProcessingException ex) {
-        log.error("Exception happened", ex);
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleException(EntityNotFoundException ex) {
+        log.error("EntityNotFoundException happened", ex);
         return new ResponseEntity<>(new ErrorResponse("Page not found"),
                 HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(PaymentValidationException.class)
     public ResponseEntity<RejectedPaymentResponse> handleValidationException(PaymentValidationException ex) {
+        log.error("PaymentValidationException happened", ex);
         return reject(ex.getErrors());
     }
 

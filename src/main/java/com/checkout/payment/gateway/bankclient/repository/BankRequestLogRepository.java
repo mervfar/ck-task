@@ -1,6 +1,7 @@
 package com.checkout.payment.gateway.bankclient.repository;
 
 import com.checkout.payment.gateway.bankclient.model.BankRequestLog;
+import com.checkout.payment.gateway.exception.EntityNotFoundException;
 import org.springframework.stereotype.Repository;
 
 import java.util.Map;
@@ -17,8 +18,8 @@ public class BankRequestLogRepository {
         requestLogs.put(requestLog.getPaymentId(), requestLog);
     }
 
-    public Optional<BankRequestLog> get(UUID paymentId) {
-        return Optional.ofNullable(requestLogs.get(paymentId));
+    public BankRequestLog get(UUID paymentId) {
+        return Optional.ofNullable(requestLogs.get(paymentId)).orElseThrow(() -> new EntityNotFoundException("Invalid ID: "+paymentId));
     }
 
 }
