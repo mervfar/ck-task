@@ -13,9 +13,9 @@ public class ApplicationConfiguration {
 
     @Bean
     public RestTemplate restTemplate(RestTemplateBuilder builder,
-                                     @Value("${bank.base-url}") String baseUrl,
-                                     @Value("${bank.connect-timeout}") Duration connectTimeout,
-                                     @Value("${bank.read-timeout}") Duration readTimeout) {
+            @Value("${bank.base-url}") String baseUrl,
+            @Value("${bank.connect-timeout}") Duration connectTimeout,
+            @Value("${bank.read-timeout}") Duration readTimeout) {
         return builder
                 .rootUri(baseUrl)
                 .setConnectTimeout(connectTimeout)

@@ -51,7 +51,8 @@ public class RestIBankClient implements IBankClient {
         }
     }
 
-    private BankPaymentResponse send(BankPaymentRequest request, BankRequestLog requestLog) throws JsonProcessingException {
+    private BankPaymentResponse send(BankPaymentRequest request, BankRequestLog requestLog)
+            throws JsonProcessingException {
         try {
             ResponseEntity<String> response = restTemplate.postForEntity(PAYMENTS_PATH, request, String.class);
             requestLog.setHttpStatus(response.getStatusCode().value());

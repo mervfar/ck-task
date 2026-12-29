@@ -181,3 +181,64 @@ Answer: Done. All AI-related files now live in `AI-Support/`:
 New plans will go in `AI-Support/plans/`, numbered in order, and `reason.md` will go in `AI-Support/` when we write it. I saved this to memory for future sessions.
 
 Nothing is committed. Git will show `PROMPTS.md` as deleted and `AI-Support/` as untracked, so stage both together to record it as a move.
+
+---
+
+2026-12-29 22:59:04 EET  
+Question: we need to have rules and for this create RULES.md on the root folder. After that check our history on this project what we have dont so far and which one of them are potentially can be rule ask me. after that I will approve and we will add them to the rules  
+Answer: `RULES.md` is in the root folder with all 16 rules you approved, grouped into Workflow, Design, Code, Tests and Payments. They come from our prompts, your commits, your coding conventions and the way you restructured the bank client. The tests still pass after that restructuring.
+
+Some existing code doesn't follow the rules yet:
+
+- **Rule 6 (package by domain):** the original payment classes are still in top-level `controller`, `service`, `model` and similar packages.
+- **Rule 7 (interface names):** `RestIBankClient` is a class, but its name contains the interface's `I`. `RestBankClient` would be clearer.
+- **Rule 11 (strict tests):** `PaymentGatewayControllerTest` checks the response field by field.
+- **Rule 16 (validate first):** there's no request validation yet. It belongs with the POST endpoint.
+
+I haven't changed any of that code, and nothing is committed. I'd fix the first three before building the POST endpoint, so the new code starts from the right structure.
+
+I saved a memory to read `RULES.md` before working here, but Claude Code doesn't load that file automatically. A one-line `CLAUDE.md` that imports it would make sure every session gets the rules.
+
+Do you want me to create that `CLAUDE.md` in the root folder?
+
+---
+
+2026-12-29 23:02:05 EET  
+Question: you are not gonna add claude file because it has to be agent agnostic and should be conusmamle by every ai assistant.  
+Answer: Understood: no `CLAUDE.md` or any other tool-specific file in this project. `RULES.md` stays the single source of rules. It's plain Markdown and names no particular assistant, and neither does the saved plan, so any AI assistant can use them.
+
+I saved this to memory. It also means that anything worth recording about the project goes into `RULES.md` or `AI-Support/`, not a `CLAUDE.md`.
+
+Since most assistants won't open `RULES.md` on their own, start new sessions with "Read RULES.md first".
+
+This could be a rule too: "Keep AI files agent-agnostic. Add no files that only one assistant can use."
+
+Do you want me to add that to the Workflow section of `RULES.md`?
+
+---
+
+2026-12-29 23:02:38 EET  
+Question: yes add it to the rules  
+Answer: Added as rule 5 in the Workflow section of `RULES.md`:
+
+> **Keep AI files agent-agnostic.** Write them in plain Markdown that any AI assistant can use. Add no files that only one assistant can use.
+
+There are now 17 rules. The old rules 5 to 16 each moved up by one, so the existing code issues I listed earlier now fall under rules 7 (package by domain), 8 (interface names), 12 (strict tests) and 17 (validate first).
+
+Nothing is committed. Next, I suggest fixing the first three of those before we plan the POST endpoint. Do you want me to write a short plan for that cleanup?
+
+---
+
+2026-12-29 23:03:47 EET  
+Question: add a rule, dont forget to apply format everytime you change a file on the project  
+Answer: Added as rule 12 in the Code section of `RULES.md`:
+
+> **Format every changed file.** Apply the project's code format to each file you change before you finish.
+
+There are now 18 rules, and the old rules 12 to 17 each moved up by one.
+
+**The project has no defined format yet.** The README mentions an `.editorconfig`, but that file isn't in the repo or its git history. There's no formatter in `build.gradle` or shared IntelliJ code style either. For now I'll match the existing style by hand: 4-space indentation, aligned fields and your import order. Another assistant or IDE could format the same file differently.
+
+To make the rule work the same for everyone, I suggest adding an `.editorconfig` that describes your current IntelliJ style, including the field alignment. IntelliJ applies it when you reformat, and any AI assistant can read it. It needs no new dependency.
+
+Nothing is committed. Do you want me to create that `.editorconfig` in the root folder?

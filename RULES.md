@@ -1,0 +1,36 @@
+# Rules
+
+These rules apply to everyone working on this project, including AI assistants.
+
+## Workflow
+
+1. **Only the project owner commits.** AI never commits or pushes. It leaves changes in the working tree and says what changed.
+2. **Log every prompt.** Add every prompt and its full answer to `AI-Support/PROMPTS.md`: date and time first, then the question, then the answer.
+3. **Keep AI files in `AI-Support/`.** This covers the prompt log, the plans and later `reason.md`. Number plans in order in `AI-Support/plans/`, for example `01-bank-client.md`.
+4. **Plan before building a feature.** Write no feature code until the project owner has approved the plan.
+5. **Keep AI files agent-agnostic.** Write them in plain Markdown that any AI assistant can use. Add no files that only one assistant can use.
+
+## Design
+
+6. **Keep it simple (KISS).** Choose the simplest solution that works. Add no setting, layer or library without a proven need.
+7. **Package by domain.** Each domain has its own package with subpackages such as `client`, `model`, `repository` and `exception`, like `bankclient`. Shared code goes in `common`.
+8. **Call external systems through an interface.** Start the interface name with `I`, for example `IBankClient`. Spring Data repositories are exempt.
+9. **Keep configuration in `application.properties`.** Never hardcode URLs, timeouts or similar values in Java.
+
+## Code
+
+10. **Use Lombok.** Use `@Slf4j` for logging, `@RequiredArgsConstructor` for injection and `@Getter`/`@Setter` for accessors. Create objects with builders when the class has one.
+11. **Keep the code style clean.** Turn repeated or meaningful literals into constants, column-align fields, and write no comment lines, including in tests.
+12. **Format every changed file.** Apply the project's code format to each file you change before you finish.
+
+## Tests
+
+13. **Write strict tests.** Compare whole objects instead of field by field. Stub Mockito mocks with exact values, never `any()` or `lenient()`.
+14. **Tests must pass.** Run `./gradlew clean check` after every code change, and cover every branch of new code.
+
+## Payments
+
+15. **Protect card data.** Never store or log the full card number or the CVV. Keep only the last four digits.
+16. **Log every bank call in the database.** Save the masked request before the call, then update the row with the response, status, error and duration.
+17. **Unknown is not declined.** Never record a timeout or bank error as `Declined`, and never resend the payment automatically.
+18. **Validate before calling the bank.** The gateway rejects invalid requests itself, because the bank simulator accepts bad values.
