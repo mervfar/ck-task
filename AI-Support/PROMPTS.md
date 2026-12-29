@@ -405,3 +405,31 @@ There are now 21 rules, and the old rules 15 to 19 each moved up by two.
 Tests that check different behaviour, such as the two database failure tests, stay separate because merging them would make them harder to read.
 
 Nothing is committed. When you commit, include the two new files and the four deletions.
+
+---
+
+2026-12-30 00:13:56 EET  
+Question: now we will plan the POST endpoint for payment start. Creata a post endpoint on the controller class and connect it to processPayment method on paymentgatewayservice. Before we call processPayment we need to validate our payload. For this we will need validator classes or methods. Those will be checking if input fields are correct or not and throw exception in case of payload error. For the requirements part pleaes check this link and go to field requirements sections https://github.com/cko-recruitment#requirements  
+Answer: `POST /payment` works: it validates the payload first, and only valid requests reach `processPayment`. `./gradlew clean check` passes with 58 tests and 100% coverage, and I also sent real requests to the running app.
+
+| Request | Result |
+|---|---|
+| Valid | 200 and a payment ID |
+| Every field wrong | 400 `Rejected`, with all six errors listed |
+| Card expiring this month | 400 `Rejected` |
+| Broken JSON, or `"amount": 10.5` | 400 `Rejected`, with one general error |
+
+**How it's built**
+- **`PaymentRequestValidator`** checks each field against the requirements and throws `PaymentValidationException` with every error it finds.
+- **`CommonExceptionHandler`** turns that exception into the 400 response.
+- **`PostPaymentRequest`** now takes the full `card_number` instead of `card_number_last_four`, because the bank needs it. The CVV is now text, so `012` keeps its leading zero.
+- **Supported currencies** are USD, GBP and EUR, set in `application.properties`. The requirements allow at most three, so change them there if you want others.
+
+**Good to know**
+- **Amounts of 0 or less are rejected.** The requirements only ask for an integer, so this is my assumption.
+- **Card data stays out of the logs.** I found no card number or CVV there, even with debug logging for web requests turned on.
+- **The payment ID can't be looked up yet.** `GET /payment/{id}` returns 404 for it, because nothing is stored until the next step.
+
+The plan is saved as `AI-Support/plans/02-post-payment-endpoint.md`. Nothing is committed, and there are new files to include when you commit.
+
+The next step is to call the bank from `processPayment`, store the payment and return `Authorized` or `Declined`. Do you want me to plan that?

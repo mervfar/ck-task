@@ -1,12 +1,16 @@
 package com.checkout.payment.gateway.controller;
 
+import com.checkout.payment.gateway.model.PostPaymentRequest;
 import com.checkout.payment.gateway.model.PostPaymentResponse;
 import com.checkout.payment.gateway.service.PaymentGatewayService;
+import com.checkout.payment.gateway.validation.PaymentRequestValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
@@ -15,11 +19,18 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PaymentGatewayController {
 
-    private final PaymentGatewayService paymentGatewayService;
+    private final PaymentGatewayService   paymentGatewayService;
+    private final PaymentRequestValidator paymentRequestValidator;
 
     @GetMapping("/payment/{id}")
     public ResponseEntity<PostPaymentResponse> getPostPaymentEventById(@PathVariable UUID id) {
         return new ResponseEntity<>(paymentGatewayService.getPaymentById(id), HttpStatus.OK);
+    }
+
+    @PostMapping("/payment")
+    public ResponseEntity<UUID> postPayment(@RequestBody PostPaymentRequest request) {
+        paymentRequestValidator.validate(request);
+        return new ResponseEntity<>(paymentGatewayService.processPayment(request), HttpStatus.OK);
     }
 
 }

@@ -12,7 +12,7 @@ class PaymentGatewayServiceTest {
 
     @Test
     void whenPaymentIsProcessedThenPaymentIdIsReturned() {
-        assertThat(paymentGatewayService.processPayment(new PostPaymentRequest())).isNotNull();
+        assertThat(paymentGatewayService.processPayment(PostPaymentRequest.builder().build())).isNotNull();
     }
 
 }
