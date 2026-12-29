@@ -1,51 +1,41 @@
 package com.checkout.payment.gateway.bankclient;
 
-import com.checkout.payment.gateway.bankclient.model.BankPaymentRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
+import static com.checkout.payment.gateway.bankclient.BankClientTestData.CARD_NUMBER;
+import static com.checkout.payment.gateway.bankclient.BankClientTestData.MASKED_CARD_NUMBER;
+import static com.checkout.payment.gateway.bankclient.BankClientTestData.MASKED_CVV;
+import static com.checkout.payment.gateway.bankclient.BankClientTestData.REQUEST;
+import static com.checkout.payment.gateway.bankclient.BankClientTestData.REQUEST_JSON;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class BankPaymentRequestTest {
 
-    private static final String             SHORT_CARD_NUMBER = "123";
-    private static final BankPaymentRequest REQUEST           = BankPaymentRequest.builder()
-            .cardNumber("2222405343248877")
-            .expiryDate("04/2027")
-            .currency("GBP")
-            .amount(100)
-            .cvv("012")
-            .build();
-    private static final BankPaymentRequest MASKED_REQUEST    = BankPaymentRequest.builder()
-            .cardNumber("************8877")
-            .expiryDate("04/2027")
-            .currency("GBP")
-            .amount(100)
-            .cvv("***")
-            .build();
+    private static final String SEPARATOR         = ",";
+    private static final String SHORT_CARD_NUMBER = "123";
+    private static final String MASKED_TEXT       =
+            "BankPaymentRequest{cardNumber='************8877', expiryDate='04/2027', currency='GBP', amount=100, cvv='***'}";
 
     @Test
     void whenSerializedThenBankFieldNamesAreUsed() throws Exception {
-        assertThat(new ObjectMapper().writeValueAsString(REQUEST)).isEqualTo(
-                "{\"card_number\":\"2222405343248877\",\"expiry_date\":\"04/2027\",\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"012\"}");
+        assertThat(new ObjectMapper().writeValueAsString(REQUEST)).isEqualTo(REQUEST_JSON);
     }
 
-    @Test
-    void whenMaskedThenOnlyLastFourCardDigitsAreVisible() {
-        assertThat(REQUEST.masked()).isEqualTo(MASKED_REQUEST);
-    }
+    @ParameterizedTest
+    @CsvSource({CARD_NUMBER + SEPARATOR + MASKED_CARD_NUMBER, SHORT_CARD_NUMBER + SEPARATOR + SHORT_CARD_NUMBER})
+    void whenMaskedThenOnlyLastFourCardDigitsAreVisible(String cardNumber, String maskedCardNumber) {
+        var request  = REQUEST.toBuilder().cardNumber(cardNumber).build();
+        var expected = REQUEST.toBuilder().cardNumber(maskedCardNumber).cvv(MASKED_CVV).build();
 
-    @Test
-    void whenCardNumberIsShortThenMaskingDoesNotFail() {
-        var expected = MASKED_REQUEST.toBuilder().cardNumber(SHORT_CARD_NUMBER).build();
-
-        assertThat(REQUEST.toBuilder().cardNumber(SHORT_CARD_NUMBER).build().masked()).isEqualTo(expected);
+        assertThat(request.masked()).isEqualTo(expected);
     }
 
     @Test
     void whenConvertedToStringThenCardDataIsMasked() {
-        assertThat(REQUEST).hasToString(
-                "BankPaymentRequest{cardNumber='************8877', expiryDate='04/2027', currency='GBP', amount=100, cvv='***'}");
+        assertThat(REQUEST).hasToString(MASKED_TEXT);
     }
 
 }

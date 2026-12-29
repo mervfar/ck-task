@@ -382,3 +382,26 @@ I also removed two imports that were no longer needed: `ResponseEntity` in `Rest
 Only the declarations changed, so the code behaves the same. `./gradlew clean check` passes, including the 100% coverage check. Fields, parameters and return types keep their explicit types, because Java doesn't allow `var` there.
 
 Nothing is committed.
+
+---
+
+2026-12-29 23:26:57 EET  
+Question: another rules, for the test cases 1.we have to extract values to contants always so that it can be trackable when we run debug mode. 2. use parameterized tests as much as posisble to avoid duplication. Save those rules and refactor test cases if necessary  
+Answer: Both rules are saved in the Tests section of `RULES.md`, and I refactored the tests to follow them. `./gradlew clean check` passes with the same 25 test cases and 100% coverage. Only test code changed.
+
+> 15. **Extract test values to constants.** Never write inputs or expected values inline, so they are easy to track in debug mode.
+> 16. **Use parameterized tests where possible.** When tests differ only in their values, write one parameterized test instead of repeating the code.
+
+There are now 21 rules, and the old rules 15 to 19 each moved up by two.
+
+**What changed in the tests**
+- **`RestIBankClientTest`:** five tests became two parameterized ones, one for the bank's decisions and one for its failures.
+- **`RestIBankClientFailureTest`:** the timeout and dropped-connection tests are now one. It still checks that the payment is sent only once.
+- **`BankPaymentRequestTest`:** the two masking tests are now one.
+- **`PaymentModelTest` (new):** replaces the four separate model test files, which mostly repeated the same `toString()` check. I deleted those four files.
+- **`BankClientTestData` (new):** holds the constants shared by the bank tests, which used to be copied in each class.
+- **`PaymentGatewayControllerTest`:** now compares the whole JSON response instead of field by field, so it also follows rule 14 (strict tests).
+
+Tests that check different behaviour, such as the two database failure tests, stay separate because merging them would make them harder to read.
+
+Nothing is committed. When you commit, include the two new files and the four deletions.

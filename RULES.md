@@ -27,11 +27,13 @@ These rules apply to everyone working on this project, including AI assistants.
 ## Tests
 
 14. **Write strict tests.** Compare whole objects instead of field by field. Stub Mockito mocks with exact values, never `any()` or `lenient()`.
-15. **Tests must pass.** Run `./gradlew clean check` after every code change, and cover every branch of new code.
+15. **Extract test values to constants.** Never write inputs or expected values inline, so they are easy to track in debug mode.
+16. **Use parameterized tests where possible.** When tests differ only in their values, write one parameterized test instead of repeating the code.
+17. **Tests must pass.** Run `./gradlew clean check` after every code change, and cover every branch of new code.
 
 ## Payments
 
-16. **Protect card data.** Never store or log the full card number or the CVV. Keep only the last four digits.
-17. **Log every bank call in the database.** Save the masked request before the call, then update the row with the response, status, error and duration.
-18. **Unknown is not declined.** Never record a timeout or bank error as `Declined`, and never resend the payment automatically.
-19. **Validate before calling the bank.** The gateway rejects invalid requests itself, because the bank simulator accepts bad values.
+18. **Protect card data.** Never store or log the full card number or the CVV. Keep only the last four digits.
+19. **Log every bank call in the database.** Save the masked request before the call, then update the row with the response, status, error and duration.
+20. **Unknown is not declined.** Never record a timeout or bank error as `Declined`, and never resend the payment automatically.
+21. **Validate before calling the bank.** The gateway rejects invalid requests itself, because the bank simulator accepts bad values.
