@@ -19,7 +19,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.web.client.RestTemplate;
 
 import java.util.UUID;
 
@@ -60,14 +59,14 @@ class RestIBankClientTest {
 
     @BeforeEach
     void setUp() {
-        RestTemplate restTemplate = new RestTemplateBuilder().rootUri(BASE_URL).build();
+        var restTemplate = new RestTemplateBuilder().rootUri(BASE_URL).build();
         bank       = MockRestServiceServer.bindTo(restTemplate).build();
         bankClient = new RestIBankClient(restTemplate, new ObjectMapper(), bankRequestLogRepository);
     }
 
     @Test
     void whenBankAuthorizesThenResponseIsReturnedAndLogged() {
-        BankPaymentResponse expected = BankPaymentResponse.builder().authorized(true).authorizationCode(AUTH_CODE).build();
+        var expected = BankPaymentResponse.builder().authorized(true).authorizationCode(AUTH_CODE).build();
         bankReplies(HttpStatus.OK, AUTHORIZED);
 
         assertThat(bankClient.authorize(PAYMENT_ID, REQUEST)).isEqualTo(expected);
@@ -76,7 +75,7 @@ class RestIBankClientTest {
 
     @Test
     void whenBankDeclinesThenResponseIsReturnedAndLogged() {
-        BankPaymentResponse expected = BankPaymentResponse.builder().authorized(false).authorizationCode("").build();
+        var expected = BankPaymentResponse.builder().authorized(false).authorizationCode("").build();
         bankReplies(HttpStatus.OK, DECLINED);
 
         assertThat(bankClient.authorize(PAYMENT_ID, REQUEST)).isEqualTo(expected);
@@ -88,7 +87,7 @@ class RestIBankClientTest {
     void whenBankReturnsErrorStatusThenItIsLoggedAndThrown(HttpStatus status, String body) {
         bankReplies(status, body);
 
-        Throwable cause = authorizeAndGetCause();
+        var cause = authorizeAndGetCause();
 
         assertLogged(status, body, cause.getMessage());
     }
@@ -98,7 +97,7 @@ class RestIBankClientTest {
     void whenBankResponseHasNoDecisionThenItIsLoggedAndThrown(String body) {
         bankReplies(HttpStatus.OK, body);
 
-        Throwable cause = authorizeAndGetCause();
+        var cause = authorizeAndGetCause();
 
         assertLogged(HttpStatus.OK, body, cause.getMessage());
     }
@@ -107,7 +106,7 @@ class RestIBankClientTest {
     void whenBankResponseIsEmptyThenItIsLoggedAndThrown() {
         bankReplies(HttpStatus.OK, "");
 
-        Throwable cause = authorizeAndGetCause();
+        var cause = authorizeAndGetCause();
 
         assertLogged(HttpStatus.OK, null, cause.getMessage());
     }
@@ -120,14 +119,14 @@ class RestIBankClientTest {
     }
 
     private Throwable authorizeAndGetCause() {
-        BankClientException exception = assertThrows(BankClientException.class,
+        var exception = assertThrows(BankClientException.class,
                 () -> bankClient.authorize(PAYMENT_ID, REQUEST));
         assertThat(exception).hasMessage("Bank call failed for payment " + PAYMENT_ID);
         return exception.getCause();
     }
 
     private void assertLogged(HttpStatus status, String response, String errorMessage) {
-        BankRequestLog expected = BankRequestLog.builder()
+        var expected = BankRequestLog.builder()
                 .paymentId(PAYMENT_ID)
                 .request(LOGGED_REQUEST)
                 .response(response)

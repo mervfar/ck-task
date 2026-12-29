@@ -22,15 +22,16 @@ These rules apply to everyone working on this project, including AI assistants.
 10. **Use Lombok.** Use `@Slf4j` for logging, `@RequiredArgsConstructor` for injection and `@Getter`/`@Setter` for accessors. Create objects with builders when the class has one.
 11. **Keep the code style clean.** Turn repeated or meaningful literals into constants, column-align fields, and write no comment lines, including in tests.
 12. **Format every changed file.** Apply the project's code format to each file you change before you finish.
+13. **Use `var` for local variables where possible.** Write `var myWord = "abc"` instead of `String myWord = "abc"`. Java doesn't allow `var` for fields, method parameters or return types, so keep explicit types there.
 
 ## Tests
 
-13. **Write strict tests.** Compare whole objects instead of field by field. Stub Mockito mocks with exact values, never `any()` or `lenient()`.
-14. **Tests must pass.** Run `./gradlew clean check` after every code change, and cover every branch of new code.
+14. **Write strict tests.** Compare whole objects instead of field by field. Stub Mockito mocks with exact values, never `any()` or `lenient()`.
+15. **Tests must pass.** Run `./gradlew clean check` after every code change, and cover every branch of new code.
 
 ## Payments
 
-15. **Protect card data.** Never store or log the full card number or the CVV. Keep only the last four digits.
-16. **Log every bank call in the database.** Save the masked request before the call, then update the row with the response, status, error and duration.
-17. **Unknown is not declined.** Never record a timeout or bank error as `Declined`, and never resend the payment automatically.
-18. **Validate before calling the bank.** The gateway rejects invalid requests itself, because the bank simulator accepts bad values.
+16. **Protect card data.** Never store or log the full card number or the CVV. Keep only the last four digits.
+17. **Log every bank call in the database.** Save the masked request before the call, then update the row with the response, status, error and duration.
+18. **Unknown is not declined.** Never record a timeout or bank error as `Declined`, and never resend the payment automatically.
+19. **Validate before calling the bank.** The gateway rejects invalid requests itself, because the bank simulator accepts bad values.

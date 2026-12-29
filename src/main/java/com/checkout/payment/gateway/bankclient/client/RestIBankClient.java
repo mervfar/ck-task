@@ -9,7 +9,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -35,11 +34,11 @@ public class RestIBankClient implements IBankClient {
 
     @Override
     public BankPaymentResponse authorize(UUID paymentId, BankPaymentRequest request) {
-        BankRequestLog requestLog = bankRequestLogRepository.save(BankRequestLog.builder()
+        var requestLog = bankRequestLogRepository.save(BankRequestLog.builder()
                 .paymentId(paymentId)
                 .request(objectMapper.valueToTree(request.masked()).toString())
                 .build());
-        long startedAt = System.nanoTime();
+        var startedAt = System.nanoTime();
         try {
             return send(request, requestLog);
         } catch (RestClientException | JsonProcessingException ex) {
@@ -54,7 +53,7 @@ public class RestIBankClient implements IBankClient {
     private BankPaymentResponse send(BankPaymentRequest request, BankRequestLog requestLog)
             throws JsonProcessingException {
         try {
-            ResponseEntity<String> response = restTemplate.postForEntity(PAYMENTS_PATH, request, String.class);
+            var response = restTemplate.postForEntity(PAYMENTS_PATH, request, String.class);
             requestLog.setHttpStatus(response.getStatusCode().value());
             requestLog.setResponse(response.getBody());
             return parse(response.getBody());
@@ -66,7 +65,7 @@ public class RestIBankClient implements IBankClient {
     }
 
     private BankPaymentResponse parse(String body) throws JsonProcessingException {
-        String content = Optional.ofNullable(body).orElse(EMPTY_BODY);
+        var content = Optional.ofNullable(body).orElse(EMPTY_BODY);
         return Optional.ofNullable(objectMapper.readValue(content, BankPaymentResponse.class))
                 .filter(response -> response.authorized() != null)
                 .orElseThrow(() -> new RestClientException(INVALID_RESPONSE));

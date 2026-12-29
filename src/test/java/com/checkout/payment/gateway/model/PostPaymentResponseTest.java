@@ -13,7 +13,7 @@ class PostPaymentResponseTest {
 
     @Test
     void whenConvertedToStringThenAllFieldsAreIncluded() {
-        PostPaymentResponse response = new PostPaymentResponse();
+        var response = new PostPaymentResponse();
         response.setId(PAYMENT_ID);
         response.setStatus(PaymentStatus.AUTHORIZED);
         response.setCardNumberLastFour(8877);

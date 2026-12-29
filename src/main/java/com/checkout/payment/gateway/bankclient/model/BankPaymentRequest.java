@@ -16,7 +16,7 @@ public record BankPaymentRequest(
     private static final String MASKED_CVV     = "***";
 
     public BankPaymentRequest masked() {
-        int hiddenDigits = Math.max(cardNumber.length() - VISIBLE_DIGITS, 0);
+        var hiddenDigits = Math.max(cardNumber.length() - VISIBLE_DIGITS, 0);
         return toBuilder()
                 .cardNumber(MASK.repeat(hiddenDigits) + cardNumber.substring(hiddenDigits))
                 .cvv(MASKED_CVV)
@@ -25,7 +25,7 @@ public record BankPaymentRequest(
 
     @Override
     public String toString() {
-        BankPaymentRequest masked = masked();
+        var masked = masked();
         return "BankPaymentRequest{" +
                 "cardNumber='" + masked.cardNumber + '\'' +
                 ", expiryDate='" + expiryDate + '\'' +

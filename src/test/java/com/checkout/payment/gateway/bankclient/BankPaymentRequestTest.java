@@ -37,7 +37,7 @@ class BankPaymentRequestTest {
 
     @Test
     void whenCardNumberIsShortThenMaskingDoesNotFail() {
-        BankPaymentRequest expected = MASKED_REQUEST.toBuilder().cardNumber(SHORT_CARD_NUMBER).build();
+        var expected = MASKED_REQUEST.toBuilder().cardNumber(SHORT_CARD_NUMBER).build();
 
         assertThat(REQUEST.toBuilder().cardNumber(SHORT_CARD_NUMBER).build().masked()).isEqualTo(expected);
     }

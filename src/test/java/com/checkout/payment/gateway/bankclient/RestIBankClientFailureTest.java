@@ -75,7 +75,7 @@ class RestIBankClientFailureTest {
         bank = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         bank.setExecutor(executor);
         bank.start();
-        String baseUrl = "http://localhost:" + bank.getAddress().getPort();
+        var baseUrl = "http://localhost:" + bank.getAddress().getPort();
         bankClient = new RestIBankClient(
                 new ApplicationConfiguration().restTemplate(new RestTemplateBuilder(), baseUrl, TIMEOUT, TIMEOUT),
                 new ObjectMapper(),
@@ -142,7 +142,7 @@ class RestIBankClientFailureTest {
     }
 
     private void assertFailedWithoutStatus() {
-        BankRequestLog expected = newLog.toBuilder()
+        var expected = newLog.toBuilder()
                 .id(LOG_ID)
                 .errorMessage(savedLog.getErrorMessage())
                 .durationMs(savedLog.getDurationMs())
@@ -157,7 +157,7 @@ class RestIBankClientFailureTest {
     private void bankDeclines() {
         bank.createContext(PAYMENTS_PATH, exchange -> {
             bankCalls.incrementAndGet();
-            byte[] body = DECLINED.getBytes(StandardCharsets.UTF_8);
+            var body = DECLINED.getBytes(StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(200, body.length);
             exchange.getResponseBody().write(body);
             exchange.close();

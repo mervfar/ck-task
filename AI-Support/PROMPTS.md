@@ -356,3 +356,29 @@ Answer: No, it doesn't break the flow. I changed one line, and only in `toString
 **Why I changed it:** Jacoco required a test for this method. Writing it showed that a line like `log.info("Request: {}", request)` would put the real CVV in the logs, which breaks rule 15 (protect card data). `BankPaymentRequest` already masks it the same way.
 
 You had only asked for Jacoco, so this fix went beyond your request. If you'd rather not have it, I can put the old line back, but the test would then have to expect the real CVV in the text. I recommend keeping the fix.
+
+---
+
+2026-12-29 23:23:06 EET  
+Question: now as a rule,save it as well, if possible use 'var' instead of object creations. example String myWord = "abc" > var myWord = "abc"  
+Answer: Saved as rule 13 in the Code section of `RULES.md`:
+
+> **Use `var` for local variables where possible.** Write `var myWord = "abc"` instead of `String myWord = "abc"`. Java doesn't allow `var` for fields, method parameters or return types, so keep explicit types there.
+
+There are now 19 rules, and the old rules 13 to 18 each moved up by one. For example, "Protect card data" is now rule 16.
+
+I'll use `var` in all new code. Some existing code still declares local variables with explicit types, mainly `RestIBankClient`, `BankPaymentRequest` and the tests. I haven't changed those, and nothing is committed.
+
+Do you want me to convert the existing local variables to `var` too?
+
+---
+
+2026-12-29 23:23:20 EET  
+Question: yes convert the existing local variables to var  
+Answer: Done. All 21 local variables with explicit types now use `var`, across 8 files: 6 in `RestIBankClient` and `BankPaymentRequest`, and 15 in the tests.
+
+I also removed two imports that were no longer needed: `ResponseEntity` in `RestIBankClient` and `RestTemplate` in `RestIBankClientTest`.
+
+Only the declarations changed, so the code behaves the same. `./gradlew clean check` passes, including the 100% coverage check. Fields, parameters and return types keep their explicit types, because Java doesn't allow `var` there.
+
+Nothing is committed.

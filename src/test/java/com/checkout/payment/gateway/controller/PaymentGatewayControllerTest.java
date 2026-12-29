@@ -26,7 +26,7 @@ class PaymentGatewayControllerTest {
 
     @Test
     void whenPaymentWithIdExistThenCorrectPaymentIsReturned() throws Exception {
-        PostPaymentResponse payment = new PostPaymentResponse();
+        var payment = new PostPaymentResponse();
         payment.setId(UUID.randomUUID());
         payment.setAmount(10);
         payment.setCurrency("USD");
