@@ -10,25 +10,25 @@ import java.util.UUID;
 @Setter
 public class GetPaymentResponse {
 
-  private UUID          id;
-  private PaymentStatus status;
-  private int           cardNumberLastFour;
-  private int           expiryMonth;
-  private int           expiryYear;
-  private String        currency;
-  private int           amount;
+    private UUID          id;
+    private PaymentStatus status;
+    private int           cardNumberLastFour;
+    private int           expiryMonth;
+    private int           expiryYear;
+    private String        currency;
+    private int           amount;
 
-  @Override
-  public String toString() {
-    return "GetPaymentResponse{" +
-            "id=" + id +
-            ", status=" + status +
-            ", cardNumberLastFour=" + cardNumberLastFour +
-            ", expiryMonth=" + expiryMonth +
-            ", expiryYear=" + expiryYear +
-            ", currency='" + currency + '\'' +
-            ", amount=" + amount +
-            '}';
-  }
+    @Override
+    public String toString() {
+        return "GetPaymentResponse{" +
+                "id=" + id +
+                ", status=" + status +
+                ", cardNumberLastFour=" + cardNumberLastFour +
+                ", expiryMonth=" + expiryMonth +
+                ", expiryYear=" + expiryYear +
+                ", currency='" + currency + '\'' +
+                ", amount=" + amount +
+                '}';
+    }
 
 }
