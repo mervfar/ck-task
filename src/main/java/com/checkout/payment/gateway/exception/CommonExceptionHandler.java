@@ -11,12 +11,13 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 @ControllerAdvice
 public class CommonExceptionHandler {
 
-  private static final Logger LOG = LoggerFactory.getLogger(CommonExceptionHandler.class);
+    private static final Logger LOG = LoggerFactory.getLogger(CommonExceptionHandler.class);
 
-  @ExceptionHandler(EventProcessingException.class)
-  public ResponseEntity<ErrorResponse> handleException(EventProcessingException ex) {
-    LOG.error("Exception happened", ex);
-    return new ResponseEntity<>(new ErrorResponse("Page not found"),
-        HttpStatus.NOT_FOUND);
-  }
+    @ExceptionHandler(EventProcessingException.class)
+    public ResponseEntity<ErrorResponse> handleException(EventProcessingException ex) {
+        LOG.error("Exception happened", ex);
+        return new ResponseEntity<>(new ErrorResponse("Page not found"),
+                HttpStatus.NOT_FOUND);
+    }
+
 }
