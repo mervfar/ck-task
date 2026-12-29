@@ -6,7 +6,7 @@ services:
     image: bbyars/mountebank:2.8.1
     ports:
       - "2525:2525"
-      - "8080:8080"
+      - "8082:8082"
     command: --configfile /imposters/bank_simulator.ejs --allowInjection
     volumes:
       - type: bind

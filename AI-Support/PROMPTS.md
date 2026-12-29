@@ -1,0 +1,183 @@
+# Prompts
+
+2026-12-29 21:33:39 EET  
+Question: Ok now we are gonna improve this repo. I want you to create a PROMPS.md file and log all my prompts starting from this one (inlcude this one as well).  
+Answer: I created `PROMPS.md` in the repo root, with this prompt as the first entry. I'll add each new prompt word for word, numbered and dated. I also saved this instruction to memory so it carries over to new sessions.
+
+- **Filename:** I used `PROMPS.md` exactly as you wrote it. If you meant `PROMPTS.md`, tell me and I'll rename it.
+- **Reliability:** the logging depends on me adding each entry. If you want it guaranteed, I can set up a `UserPromptSubmit` hook that logs prompts automatically.
+
+The file isn't committed yet. What would you like to improve first?
+
+---
+
+2026-12-29 21:34:01 EET  
+Question: rename it to PROMPTS.md  
+Answer: I renamed the file to `PROMPTS.md` and logged this prompt as entry 2. Entry 1 still says `PROMPS.md`, since prompts are logged word for word. The saved memory now points to the new name too.
+
+---
+
+2026-12-29 21:34:51 EET  
+Question: I will commit everything and  you are not allowed to commit automatically this project  
+Answer: Understood: I won't commit anything in this project. I'll leave my changes in the working tree and tell you what changed so you can commit them. I saved this to memory for future sessions and logged the prompt as entry 3.
+
+Before you commit, note that git is tracking files under `build/`, and many of them show as modified. If you don't want those in your commit, stage only `PROMPTS.md` for now. I can also untrack `build/` with `git rm -r --cached build`, which keeps the files on disk and leaves the commit to you.
+
+---
+
+2026-12-29 21:38:30 EET  
+Question: When you are puting my prompts, put also time tag as well  
+Answer: Each prompt in `PROMPTS.md` now has the time next to the date, for example `## 4. 2026-12-29 21:38:30 EET`. I also added times to the three earlier entries, using the actual send times from this session's transcript.
+
+New entries will use the same format, and I updated the saved memory to match. Nothing is committed.
+
+---
+
+2026-12-29 21:41:29 EET  
+Question: check my gitignore file, why Im seeing those changes under build directory ?  
+Answer: Your original ignore rule was fine. The changes showed up because **`.gitignore` only affects files git isn't already tracking**. The first commit (`2758aeb`, 21:22) included 31 files under `build/`, and `.gitignore` was only added two minutes later in `9989ef6`. Git kept tracking those files, so every Gradle build showed them as modified.
+
+**It's already nearly fixed:** all 31 files are now staged as deleted (`D`) but still on disk. I didn't do that, so I assume you or your IDE ran something like `git rm -r --cached build`. Those `D` lines are expected, and once you commit them, changes under `build/` will stop showing up.
+
+**Your uncommitted `.gitignore` edits aren't needed:**
+- `build/` → `build/**/` is slightly weaker, because it only matches folders inside `build/`. On its own it would miss files directly under it, like `build/resolvedMainClassName`.
+- The new `/build` line covers that gap, but the original `build/` already did the whole job. The new line also has a Windows (CRLF) line ending, which is why git gives a line-ending warning.
+
+I'd undo those edits and then commit the deletions. This discards only the uncommitted `.gitignore` changes:
+
+```
+git restore .gitignore
+git commit -m "chore: stop tracking build directory"
+```
+
+`PROMPTS.md` also has new entries, so run `git add PROMPTS.md` first if you want them in the same commit. I only changed `PROMPTS.md`, where this prompt is entry 5.
+
+---
+
+2026-12-29 21:43:06 EET  
+Question: also log your own responses under the prompts.md. Format should be, first line date-time second my question third your answer  
+Answer: `PROMPTS.md` now logs my answers as well as your prompts. The side answer to this request had said it couldn't access files, so nothing was logged at that point; it's done now.
+
+Each entry has the date and time on the first line, your question on the second and my answer from the third, with a `---` line between entries. I converted the five earlier entries too, using the prompts, answers and send times from the session transcript. This also corrected the time on entry 5 by a few seconds. This request is entry 6.
+
+Answers are logged in full, so the file will grow quickly. If you'd rather have short summaries, tell me and I'll switch. I updated the saved memory with the new format, and nothing is committed.
+
+---
+
+2026-12-29 22:00:15 EET  
+Question: check my project and tell me if I need to use slf4j as an annotion  
+Answer: You don't need `@Slf4j`, but I recommend it here. Your current loggers work correctly, and the annotation generates the same kind of logger field at compile time. You already use Lombok (`@RequiredArgsConstructor`, `@Getter`, `@Setter`), so it would be consistent and needs no new dependency.
+
+Only two classes log anything, so only these need it:
+- `PaymentGatewayService` (`src/main/java/com/checkout/payment/gateway/service/PaymentGatewayService.java:18`)
+- `CommonExceptionHandler` (`src/main/java/com/checkout/payment/gateway/exception/CommonExceptionHandler.java:14`)
+
+In each one:
+1. Add `@Slf4j` to the class, with `import lombok.extern.slf4j.Slf4j;`.
+2. Remove the `LOG` field and the `Logger` and `LoggerFactory` imports.
+3. Change `LOG.` to `log.`, because Lombok names the field `log` by default.
+
+Don't add it to the controller, repository or models unless they start logging something.
+
+While you're in those lines, the debug message in `PaymentGatewayService` has a typo: "access to to payment".
+
+I haven't changed any code. Do you want me to apply this to both classes?
+
+---
+
+2026-12-29 22:04:30 EET  
+Question: Later on we are gonna work on reason.md file which explains our steps what we took as an action (prompts and commits). Keep this on your mind  
+Answer: Noted, and saved to memory so it carries over to new sessions. I won't create `reason.md` until you ask.
+
+When we get to it, I'll use `PROMPTS.md` for what you asked and what I answered, and the git history for what changed. Commit messages that say why a change was made will help, since that's the part `reason.md` needs to explain.
+
+The `@Slf4j` change is still open: do you want me to apply it to `PaymentGatewayService` and `CommonExceptionHandler`?
+
+---
+
+2026-12-29 22:13:18 EET  
+Question: now discover my imposters  
+Answer: You have one imposter: a fake bank in `imposters/bank_simulator.ejs`. It runs on Mountebank through `docker-compose.yml`, with the bank API on port 8082 and Mountebank's admin API on 2525. It's already running, so I tested it with fake cards as well as reading the config.
+
+**How it responds to `POST /payments`**
+
+It requires `card_number`, `expiry_date`, `currency`, `amount` and `cvv`. The last digit of the card number decides the result:
+
+| Request | Status | Response |
+|---|---|---|
+| Card ends in 1, 3, 5, 7 or 9 | 200 | `authorized: true` and a random `authorization_code` |
+| Card ends in 2, 4, 6 or 8 | 200 | `authorized: false` and an empty code |
+| Card ends in 0 | 503 | `{}` (bank unavailable) |
+| A required field is missing | 400 | `error_message` |
+| Anything else, such as a wrong path or method | 400 | `errorMessage` (spelled differently) |
+
+**What this means for your gateway**
+- **It never calls the bank yet.** `processPayment` only returns a random UUID, there is no POST endpoint, and the `RestTemplate` bean isn't used.
+- **The current request model won't work with the bank.** `PostPaymentRequest` has `card_number_last_four` instead of the full `card_number`, so the simulator returned 400 when I sent that shape.
+- **The card number must be a string.** Sending it as a number crashes the simulator's matching and returns a 500.
+- **The simulator doesn't validate values.** It authorized a payment with card `"1"`, expiry `99/1999`, currency `ZZZZ` and amount `-5`. Your gateway has to reject bad input before calling the bank.
+- **`cvv` should be a string too.** As an `int`, a CVV like `012` loses its leading zero. The simulator accepts either type.
+- **Handle 503 separately from a decline.** The bank gave no decision, so it shouldn't be stored as `Declined`.
+
+The README says not to change `imposters/`, so the gateway should adapt to it. I changed nothing except the `PROMPTS.md` log.
+
+The next step I'd take is the bank call: separate request and response models for the bank, and a client behind an interface, which also follows your BE-04 principle. Do you want me to start on that?
+
+---
+
+2026-12-29 22:23:10 EET  
+Question: So basiscally we need to code first bank client which is gonna talk with the API side. It has to be using our rest template.(Check if we are using timout values correctly and also authentication with bank side as well). This bank client requests will be having DB logs as request and response so that we can track it later on. Desing a flow about this on planning mode and be stick in the plan of our domain driven model and follow KISS.  
+Answer: The bank client is built and works against your simulator, and every call is logged in an H2 file database. All 18 tests pass, and the new bank classes have 100% line and branch coverage. Nothing calls the client yet: the POST endpoint is the next step.
+
+**How a call works** (`RestBankClient`, in the new `bank` package)
+1. It saves a log row with the masked request.
+2. It sends the payment to the bank through your `RestTemplate`.
+3. It updates the row with the status, response, error and duration.
+4. It returns the bank's answer, or throws `BankClientException` if there was no clear answer.
+
+| Live test card ending | Result | Logged status |
+|---|---|---|
+| 7 | Authorized | 200 |
+| 8 | Declined | 200 |
+| 0 | `BankClientException` | 503 |
+
+**What you asked me to check**
+- **Timeouts:** they were applied correctly, but hardcoded at 10s each. They're now in `application.properties`, with connect at 2s and read at 10s.
+- **Authentication:** the bank simulator doesn't use any, so I added none. `authorization_code` is the payment approval, not a login.
+
+**Good to know**
+- **Card data:** only the last four card digits are stored, and the CVV is saved as `***`.
+- **Timeouts are not declines:** the bank may already have processed the payment, so the client throws an error and doesn't retry.
+- **Change from the plan:** I left out `setBufferRequestBody(false)`. Spring already prevents a payment being sent twice when the connection drops, and a test now guards that.
+- **Viewing the logs:** start the app and open `http://localhost:8090/h2-console` with URL `jdbc:h2:file:./data/gateway`, user `sa` and no password. The table is `BANK_REQUEST_LOG`. Turn this console off before any real deployment.
+
+I left your port changes as they were, and nothing is committed. When you commit, include the new `bank` folders and `src/test/resources`, which are still untracked.
+
+Next would be the POST endpoint with request validation, which replaces the random UUID in `processPayment` with a real bank call. Do you want me to plan that?
+
+---
+
+2026-12-29 22:46:17 EET  
+Question: Do you have our first plan after my last propmpt ?  
+Answer: Yes, the bank client plan you approved is still saved, outside the repo, at:
+
+`/Users/omer.faruk.shuffleup/.claude/plans/so-basiscally-we-need-cozy-walrus.md`
+
+It's the original version, so it differs from the final code in one place: it includes `setBufferRequestBody(false)`, which I left out because Spring already prevents the double send.
+
+There's no plan yet for the next step, the POST endpoint with validation.
+
+The plan would also be useful for `reason.md` later, because it records why we made each decision. Do you want me to copy it into the repo, for example as `docs/plans/bank-client.md`, with that one difference noted?
+
+---
+
+2026-12-29 22:47:32 EET  
+Question: ok now create a folder AI-Support named and put all our plans there and also move prompts.md there as well. AI related things are gonna be there from now on.  
+Answer: Done. All AI-related files now live in `AI-Support/`:
+
+- `AI-Support/PROMPTS.md`: the prompt log, moved from the repo root.
+- `AI-Support/plans/01-bank-client.md`: the bank client plan, our only plan so far. I added a short section at the end about the one thing that changed during implementation.
+
+New plans will go in `AI-Support/plans/`, numbered in order, and `reason.md` will go in `AI-Support/` when we write it. I saved this to memory for future sessions.
+
+Nothing is committed. Git will show `PROMPTS.md` as deleted and `AI-Support/` as untracked, so stage both together to record it as a move.
