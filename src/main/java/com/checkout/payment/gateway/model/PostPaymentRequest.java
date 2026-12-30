@@ -10,7 +10,7 @@ public record PostPaymentRequest(
         @JsonProperty("expiry_month") Integer expiryMonth,
         @JsonProperty("expiry_year") Integer expiryYear,
         String currency,
-        Integer amount,
+        String amount,
         String cvv) {
 
     @Override
@@ -20,7 +20,7 @@ public record PostPaymentRequest(
                 ", expiryMonth=" + expiryMonth +
                 ", expiryYear=" + expiryYear +
                 ", currency='" + currency + '\'' +
-                ", amount=" + amount +
+                ", amount='" + amount + '\'' +
                 ", cvv=" + CardUtils.HIDDEN_VALUE +
                 '}';
     }

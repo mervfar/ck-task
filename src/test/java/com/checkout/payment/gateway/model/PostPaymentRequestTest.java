@@ -10,10 +10,10 @@ class PostPaymentRequestTest {
     private static final int    EXPIRY_MONTH      = 4;
     private static final int    EXPIRY_YEAR       = 2027;
     private static final String CURRENCY          = "GBP";
-    private static final int    AMOUNT            = 100;
+    private static final String AMOUNT            = "10.50";
     private static final String CVV               = "123";
     private static final String POST_REQUEST_TEXT =
-            "PostPaymentRequest{cardNumber=***, expiryMonth=4, expiryYear=2027, currency='GBP', amount=100, cvv=***}";
+            "PostPaymentRequest{cardNumber=***, expiryMonth=4, expiryYear=2027, currency='GBP', amount='10.50', cvv=***}";
 
     @Test
     void whenConvertedToStringThenCardDataIsHidden() {

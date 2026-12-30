@@ -603,3 +603,37 @@ Currency must be one of [USD, GBP, EUR]
 **To add a currency,** add one line to the enum. A code that isn't in ISO 4217 makes the tests fail, so a typo can't slip through. The trade-off is that a new currency now needs a release, not just a settings change. The challenge allows at most three, so the list is full for now.
 
 The plan is saved as `AI-Support/plans/04-supported-currency-enum.md`. Nothing is committed, and the enum, its test and the plan are new files to include.
+
+---
+
+2026-12-30 03:13:13 EET  
+Question: We need to be able to accep 10.50 as an amount input and we will convert it to cents, so in this case its gonna be 1005 cents which will indicate actual amount. Lets implement this logic as a util and we will use it on post request.  
+Answer: I wrote a plan that accepts both forms: a decimal is dollars and a whole number is cents. It converted the amount in the service.
+
+---
+
+2026-12-30 03:20:19 EET  
+Question: model and validation is ok but we need to convert it rightaway after recieving request. first validation secon cent conversion. so that we dont mixup this conversion in deeper classes  
+Answer: `POST /payment` now accepts both `10.50` and `1050`, and both become 1050 cents. The order is what you asked for: the controller validates first, converts to cents right after, and every class after that only sees cents. `./gradlew clean check` passes with 92 tests and 100% coverage.
+
+I also sent these amounts to the running app:
+
+| Sent | Result |
+|---|---|
+| `10.50`, `"10.50"`, `10.5`, `1050` | 201, 1050 cents |
+| `10.00` | 201, 1000 cents |
+| `10` | 201, **10 cents** |
+| `10.505`, `"10,50"`, `1e3`, `0` | 400 with the amount error |
+
+**What changed**
+- **`AmountUtils.toCents`** is the new util. Only the controller calls it.
+- **`PaymentRequestValidator`** allows only digits and one dot, with at most two decimals, and the amount must be greater than 0.
+- **`PostPaymentRequest.amount`** is now text, so the validator sees exactly what was sent. Merchants can still send a normal JSON number.
+- **`PaymentGatewayService.processPayment`** receives the cents as a separate value and does no conversion.
+
+**Good to know**
+- **The risk of accepting both forms:** `10.00` is $10.00, but `10` is 10 cents. If a merchant's system shortens `10.00` to `10`, the customer is charged 100 times too little. This should go in `reason.md` as a known decision.
+- **Your example said 1005 cents.** I used 1050, because 10.50 is 1050 cents.
+- **New maximum amount:** $9,999,999.99.
+
+The plan is saved as `AI-Support/plans/05-decimal-amounts.md`. Nothing is committed, and `AmountUtils`, its test and the plan are new files to include.

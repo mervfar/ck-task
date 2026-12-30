@@ -28,7 +28,8 @@ class PaymentGatewayServiceTest {
     private static final int                 EXPIRY_YEAR           = 2099;
     private static final String              EXPIRY_DATE           = "04/2099";
     private static final String              CURRENCY              = "GBP";
-    private static final int                 AMOUNT                = 100;
+    private static final String              AMOUNT                = "10.50";
+    private static final int                 AMOUNT_IN_CENTS       = 1050;
     private static final String              CVV                   = "012";
     private static final BankClientException BANK_FAILURE          = new BankClientException("Bank is down", null);
     private static final PostPaymentRequest  REQUEST               = PostPaymentRequest.builder()
@@ -43,7 +44,7 @@ class PaymentGatewayServiceTest {
             .cardNumber(CARD_NUMBER)
             .expiryDate(EXPIRY_DATE)
             .currency(CURRENCY)
-            .amount(AMOUNT)
+            .amount(AMOUNT_IN_CENTS)
             .cvv(CVV)
             .build();
 
@@ -57,7 +58,7 @@ class PaymentGatewayServiceTest {
             return BankPaymentResponse.builder().authorized(authorized).build();
         });
 
-        var payment  = service.processPayment(REQUEST);
+        var payment  = service.processPayment(REQUEST, AMOUNT_IN_CENTS);
         var expected = PostPaymentResponse.builder()
                 .id(payment.id())
                 .status(status)
@@ -65,7 +66,7 @@ class PaymentGatewayServiceTest {
                 .expiryMonth(EXPIRY_MONTH)
                 .expiryYear(EXPIRY_YEAR)
                 .currency(CURRENCY)
-                .amount(AMOUNT)
+                .amount(AMOUNT_IN_CENTS)
                 .build();
 
         assertThat(payment).isEqualTo(expected);
@@ -80,7 +81,7 @@ class PaymentGatewayServiceTest {
             throw BANK_FAILURE;
         });
 
-        assertThatThrownBy(() -> service.processPayment(REQUEST)).isSameAs(BANK_FAILURE);
+        assertThatThrownBy(() -> service.processPayment(REQUEST, AMOUNT_IN_CENTS)).isSameAs(BANK_FAILURE);
         assertThat(bankCalls.keySet()).singleElement().satisfies(paymentId ->
                 assertThatThrownBy(() -> service.getPaymentById(paymentId)).isInstanceOf(EntityNotFoundException.class));
     }

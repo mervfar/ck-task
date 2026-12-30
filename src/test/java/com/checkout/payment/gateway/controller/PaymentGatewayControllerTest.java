@@ -65,17 +65,20 @@ class PaymentGatewayControllerTest {
               "expiry_month": 4,
               "expiry_year": 2099,
               "currency": "GBP",
-              "amount": 100,
+              "amount": 10.50,
               "cvv": "012"
             }
             """;
     private static final String        PAYMENTS_PATH         = "/payments";
+    private static final String        DECIMAL_AMOUNT        = "10.50";
+    private static final String        CENTS_AMOUNT          = "1050";
+    private static final String        CENTS_REQUEST         = VALID_REQUEST.replace(DECIMAL_AMOUNT, CENTS_AMOUNT);
     private static final String        BANK_REQUEST          = """
             {
               "card_number": "2222405343248877",
               "expiry_date": "04/2099",
               "currency": "GBP",
-              "amount": 100,
+              "amount": 1050,
               "cvv": "012"
             }
             """;
@@ -88,7 +91,7 @@ class PaymentGatewayControllerTest {
               "expiry_month": 4,
               "expiry_year": 2099,
               "currency": "GBP",
-              "amount": 100
+              "amount": 1050
             }
             """;
     private static final String        DECLINED_JSON         = """
@@ -98,14 +101,14 @@ class PaymentGatewayControllerTest {
               "expiry_month": 4,
               "expiry_year": 2099,
               "currency": "GBP",
-              "amount": 100
+              "amount": 1050
             }
             """;
     private static final String        MESSAGE_PATH          = "$.message";
     private static final String        BANK_FAILURE_PATTERN  = "Bank call failed for payment [0-9a-f-]{36}";
     private static final String        EMPTY_JSON            = "{}";
     private static final String        BROKEN_REQUEST        = "{\"card_number\":";
-    private static final String        DECIMAL_REQUEST       = "{\"amount\":10.5}";
+    private static final String        DECIMAL_MONTH_REQUEST = "{\"expiry_month\":4.5}";
     private static final String        INVALID_FIELDS_JSON   = """
             {
               "status": "Rejected",
@@ -114,7 +117,7 @@ class PaymentGatewayControllerTest {
                 "Expiry month must be between 1 and 12",
                 "Expiry month and year must be in the future",
                 "Currency must be one of [USD, GBP, EUR]",
-                "Amount must be a whole number greater than 0",
+                "Amount must be greater than 0, in cents (1050) or with up to 2 decimals after a dot (10.50)",
                 "CVV must be 3 or 4 digits"
               ]
             }
@@ -172,10 +175,11 @@ class PaymentGatewayControllerTest {
 
     @ParameterizedTest
     @MethodSource("bankDecisions")
-    void whenBankDecidesThenPaymentIsCreatedAndCanBeRead(String bankResponse, String expected) throws Exception {
+    void whenBankDecidesThenPaymentIsCreatedAndCanBeRead(String request, String bankResponse, String expected)
+            throws Exception {
         bankReplies(HttpStatus.OK, bankResponse);
 
-        var created = mvc.perform(post(PAYMENTS_URL).contentType(MediaType.APPLICATION_JSON).content(VALID_REQUEST))
+        var created = mvc.perform(post(PAYMENTS_URL).contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isCreated())
                 .andExpect(content().json(expected))
                 .andReturn()
@@ -215,15 +219,16 @@ class PaymentGatewayControllerTest {
 
     private static Stream<Arguments> bankDecisions() {
         return Stream.of(
-                Arguments.of(BANK_AUTHORIZED, AUTHORIZED_JSON),
-                Arguments.of(BANK_DECLINED, DECLINED_JSON));
+                Arguments.of(VALID_REQUEST, BANK_AUTHORIZED, AUTHORIZED_JSON),
+                Arguments.of(CENTS_REQUEST, BANK_AUTHORIZED, AUTHORIZED_JSON),
+                Arguments.of(VALID_REQUEST, BANK_DECLINED, DECLINED_JSON));
     }
 
     private static Stream<Arguments> rejectedRequests() {
         return Stream.of(
                 Arguments.of(EMPTY_JSON, INVALID_FIELDS_JSON),
                 Arguments.of(BROKEN_REQUEST, UNREADABLE_JSON),
-                Arguments.of(DECIMAL_REQUEST, UNREADABLE_JSON));
+                Arguments.of(DECIMAL_MONTH_REQUEST, UNREADABLE_JSON));
     }
 
 }

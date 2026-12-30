@@ -28,26 +28,27 @@ public class PaymentGatewayService {
         return paymentsRepository.get(id);
     }
 
-    public PostPaymentResponse processPayment(PostPaymentRequest paymentRequest) {
+    public PostPaymentResponse processPayment(PostPaymentRequest paymentRequest, int amountInCents) {
         var paymentId    = UUID.randomUUID();
-        var bankResponse = bankClient.authorize(paymentId, toBankRequest(paymentRequest));
+        var bankResponse = bankClient.authorize(paymentId, toBankRequest(paymentRequest, amountInCents));
         var status       = bankResponse.authorized() ? PaymentStatus.AUTHORIZED : PaymentStatus.DECLINED;
-        var payment      = toPayment(paymentId, status, paymentRequest);
+        var payment      = toPayment(paymentId, status, paymentRequest, amountInCents);
         paymentsRepository.add(payment);
         return payment;
     }
 
-    private BankPaymentRequest toBankRequest(PostPaymentRequest paymentRequest) {
+    private BankPaymentRequest toBankRequest(PostPaymentRequest paymentRequest, int amountInCents) {
         return BankPaymentRequest.builder()
                 .cardNumber(paymentRequest.cardNumber())
                 .expiryDate(EXPIRY_DATE_FORMAT.formatted(paymentRequest.expiryMonth(), paymentRequest.expiryYear()))
                 .currency(paymentRequest.currency())
-                .amount(paymentRequest.amount())
+                .amount(amountInCents)
                 .cvv(paymentRequest.cvv())
                 .build();
     }
 
-    private PostPaymentResponse toPayment(UUID paymentId, PaymentStatus status, PostPaymentRequest paymentRequest) {
+    private PostPaymentResponse toPayment(UUID paymentId, PaymentStatus status, PostPaymentRequest paymentRequest,
+            int amountInCents) {
         return PostPaymentResponse.builder()
                 .id(paymentId)
                 .status(status)
@@ -55,7 +56,7 @@ public class PaymentGatewayService {
                 .expiryMonth(paymentRequest.expiryMonth())
                 .expiryYear(paymentRequest.expiryYear())
                 .currency(paymentRequest.currency())
-                .amount(paymentRequest.amount())
+                .amount(amountInCents)
                 .build();
     }
 

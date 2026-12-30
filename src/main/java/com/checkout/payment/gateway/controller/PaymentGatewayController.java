@@ -3,6 +3,7 @@ package com.checkout.payment.gateway.controller;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
 import com.checkout.payment.gateway.model.PostPaymentResponse;
 import com.checkout.payment.gateway.service.PaymentGatewayService;
+import com.checkout.payment.gateway.utils.AmountUtils;
 import com.checkout.payment.gateway.validation.PaymentRequestValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -30,7 +31,8 @@ public class PaymentGatewayController {
     @PostMapping("/payment")
     public ResponseEntity<PostPaymentResponse> postPayment(@RequestBody PostPaymentRequest request) {
         paymentRequestValidator.validate(request);
-        return new ResponseEntity<>(paymentGatewayService.processPayment(request), HttpStatus.CREATED);
+        var amountInCents = AmountUtils.toCents(request.amount());
+        return new ResponseEntity<>(paymentGatewayService.processPayment(request, amountInCents), HttpStatus.CREATED);
     }
 
 }
