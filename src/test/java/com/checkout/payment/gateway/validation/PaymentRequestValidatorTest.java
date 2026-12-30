@@ -21,7 +21,6 @@ class PaymentRequestValidatorTest {
 
     private static final Instant            JUNE_2026            = Instant.parse("2026-06-30T23:59:59Z");
     private static final Instant            DECEMBER_2026        = Instant.parse("2026-12-31T23:59:59Z");
-    private static final List<String>       CURRENCIES           = List.of("USD", "GBP", "EUR");
     private static final String             GBP                  = "GBP";
     private static final String             EUR                  = "EUR";
     private static final String             USD                  = "USD";
@@ -53,7 +52,7 @@ class PaymentRequestValidatorTest {
     private static final String             CARD_NUMBER_ERROR    = "Card number must be 14 to 19 digits";
     private static final String             EXPIRY_MONTH_ERROR   = "Expiry month must be between 1 and 12";
     private static final String             EXPIRY_DATE_ERROR    = "Expiry month and year must be in the future";
-    private static final String             CURRENCY_ERROR       = "Currency must be one of USD,GBP,EUR";
+    private static final String             CURRENCY_ERROR       = "Currency must be one of [USD, GBP, EUR]";
     private static final String             AMOUNT_ERROR         = "Amount must be a whole number greater than 0";
     private static final String             CVV_ERROR            = "CVV must be 3 or 4 digits";
     private static final List<String>       ALL_ERRORS           =
@@ -123,7 +122,7 @@ class PaymentRequestValidatorTest {
     }
 
     private static PaymentRequestValidator validatorAt(Instant now) {
-        return new PaymentRequestValidator(Clock.fixed(now, ZoneOffset.UTC), CURRENCIES);
+        return new PaymentRequestValidator(Clock.fixed(now, ZoneOffset.UTC));
     }
 
     private static List<String> validateAndGetErrors(PostPaymentRequest request) {

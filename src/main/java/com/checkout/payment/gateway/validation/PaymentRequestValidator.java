@@ -1,14 +1,15 @@
 package com.checkout.payment.gateway.validation;
 
+import com.checkout.payment.gateway.enums.SupportedCurrency;
 import com.checkout.payment.gateway.exception.PaymentValidationException;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -24,14 +25,11 @@ public class PaymentRequestValidator {
     private static final String  INVALID_CARD_NUMBER  = "Card number must be 14 to 19 digits";
     private static final String  INVALID_EXPIRY_MONTH = "Expiry month must be between 1 and 12";
     private static final String  INVALID_EXPIRY_DATE  = "Expiry month and year must be in the future";
-    private static final String  INVALID_CURRENCY     = "Currency must be one of ";
+    private static final String  INVALID_CURRENCY     = "Currency must be one of " + Arrays.toString(SupportedCurrency.values());
     private static final String  INVALID_AMOUNT       = "Amount must be a whole number greater than 0";
     private static final String  INVALID_CVV          = "CVV must be 3 or 4 digits";
-    private static final String  CURRENCY_SEPARATOR   = ",";
 
-    private final Clock        clock;
-    @Value("${payment.supported-currencies}")
-    private final List<String> supportedCurrencies;
+    private final Clock clock;
 
     public void validate(PostPaymentRequest request) {
         var errors = new ArrayList<String>();
@@ -67,8 +65,8 @@ public class PaymentRequestValidator {
     }
 
     private void validateCurrency(String currency, List<String> errors) {
-        if (supportedCurrencies.stream().noneMatch(supported -> supported.equals(currency))) {
-            errors.add(INVALID_CURRENCY + String.join(CURRENCY_SEPARATOR, supportedCurrencies));
+        if (!SupportedCurrency.isSupported(currency)) {
+            errors.add(INVALID_CURRENCY);
         }
     }
 

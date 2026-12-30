@@ -26,7 +26,7 @@ These rules apply to everyone working on this project, including AI assistants.
 14. **Follow the same pattern everywhere.** Classes of the same kind look the same:
     - **Repositories:** `get` returns the record or throws `EntityNotFoundException`.
     - **Models:** records with `@Builder`, and snake_case JSON names.
-    - **Constructors:** `@RequiredArgsConstructor`, also when a field uses `@Value`.
+    - **Constructors:** `@RequiredArgsConstructor`.
     - **Exception handlers:** message constants, builders for responses, and one log line each. Use `warn` for the merchant's mistakes and `error` for bank failures.
 
 ## Tests

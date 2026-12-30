@@ -113,7 +113,7 @@ class PaymentGatewayControllerTest {
                 "Card number must be 14 to 19 digits",
                 "Expiry month must be between 1 and 12",
                 "Expiry month and year must be in the future",
-                "Currency must be one of USD,GBP,EUR",
+                "Currency must be one of [USD, GBP, EUR]",
                 "Amount must be a whole number greater than 0",
                 "CVV must be 3 or 4 digits"
               ]

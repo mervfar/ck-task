@@ -580,3 +580,26 @@ Answer: Rule 7 in `RULES.md` now describes the structure you have:
 I changed a bit more than the shared code part. The old rule also said every domain gets its own package, but the payment classes are at the top level. The rule and the code now agree, so moving the payment classes is no longer an open task.
 
 Only `RULES.md` and the prompt log changed, and nothing is committed.
+
+---
+
+2026-12-30 02:49:04 EET  
+Question: now we are gonna remove the supported currencies from applicaion.properties and move to new enum class.With this we gonna get rid of the seperator logic and we will use iso currency libs in java.  
+Answer: The supported currencies are now in a new `SupportedCurrency` enum, which uses Java's own ISO 4217 class, `java.util.Currency`. `./gradlew clean check` passes with 100% coverage.
+
+I also tested the running app: `USD`, `GBP` and `EUR` return 201, and `TRY` returns 400 with this error:
+
+```
+Currency must be one of [USD, GBP, EUR]
+```
+
+**What changed**
+- **`PaymentRequestValidator`** asks `SupportedCurrency.isSupported(...)`. The currency setting and the separator are gone from it.
+- **`application.properties`** no longer has `payment.supported-currencies`.
+- **`lombok.config`** is deleted, because only the old currency setting needed it.
+- **`RULES.md`:** I removed the part about `@Value` from rule 14, since it no longer applies.
+- **`SupportedCurrencyTest`** is new. It covers the supported codes, an unsupported one, a code that isn't ISO, lowercase and a missing value.
+
+**To add a currency,** add one line to the enum. A code that isn't in ISO 4217 makes the tests fail, so a typo can't slip through. The trade-off is that a new currency now needs a release, not just a settings change. The challenge allows at most three, so the list is full for now.
+
+The plan is saved as `AI-Support/plans/04-supported-currency-enum.md`. Nothing is committed, and the enum, its test and the plan are new files to include.
