@@ -17,19 +17,10 @@ import org.springframework.test.web.client.MockRestServiceServer;
 
 import java.util.stream.Stream;
 
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.CLOCK;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.DECLINED_BODY;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.EMPTY;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.MASKED_JSON;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.PAYMENTS_PATH;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.PAYMENT_ID;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.REQUEST;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.REQUEST_JSON;
+import static com.checkout.payment.gateway.bankclient.BankClientTestData.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
 class RestBankClientTest {
@@ -37,7 +28,8 @@ class RestBankClientTest {
     private static final String  BASE_URL            = "http://bank";
     private static final String  PAYMENTS_URL        = BASE_URL + PAYMENTS_PATH;
     private static final String  AUTH_CODE           = "0bb07405-6d44-4b50-a14f-7ae0beff13ad";
-    private static final String  AUTHORIZED_BODY     = "{\"authorized\":true,\"authorization_code\":\"" + AUTH_CODE + "\"}";
+    private static final String  AUTHORIZED_BODY     =
+            "{\"authorized\":true,\"authorization_code\":\"" + AUTH_CODE + "\"}";
     private static final String  BAD_REQUEST_BODY    = "bad request";
     private static final String  INVALID_JSON_BODY   = "not json";
     private static final String  EMPTY_JSON_BODY     = "{}";
@@ -53,14 +45,15 @@ class RestBankClientTest {
     @BeforeEach
     void setUp() {
         var restTemplate = new RestTemplateBuilder().rootUri(BASE_URL).build();
-        bank       = MockRestServiceServer.bindTo(restTemplate).build();
+        bank = MockRestServiceServer.bindTo(restTemplate).build();
         bankClient = new RestBankClient(restTemplate, new ObjectMapper(), bankRequestLogRepository, CLOCK);
     }
 
     @ParameterizedTest
     @MethodSource("bankDecisions")
     void whenBankDecidesThenResponseIsReturnedAndLogged(boolean authorized, String authorizationCode, String body) {
-        var expected = BankPaymentResponse.builder().authorized(authorized).authorizationCode(authorizationCode).build();
+        var expected =
+                BankPaymentResponse.builder().authorized(authorized).authorizationCode(authorizationCode).build();
         bankReplies(HttpStatus.OK, body);
 
         assertThat(bankClient.authorize(PAYMENT_ID, REQUEST)).isEqualTo(expected);
@@ -101,13 +94,14 @@ class RestBankClientTest {
     }
 
     private Throwable authorizeAndGetCause() {
-        var exception = catchThrowableOfType(() -> bankClient.authorize(PAYMENT_ID, REQUEST), BankClientException.class);
+        var exception =
+                catchThrowableOfType(() -> bankClient.authorize(PAYMENT_ID, REQUEST), BankClientException.class);
         assertThat(exception).hasMessage(CALL_FAILED_MESSAGE);
         return exception.getCause();
     }
 
     private void assertLogged(HttpStatus status, String response, String errorMessage) {
-        var actual   = bankRequestLogRepository.get(PAYMENT_ID);
+        var actual = bankRequestLogRepository.get(PAYMENT_ID);
         var expected = BankRequestLog.builder()
                 .paymentId(PAYMENT_ID)
                 .request(MASKED_JSON)

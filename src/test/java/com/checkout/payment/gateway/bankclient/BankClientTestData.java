@@ -26,7 +26,8 @@ public class BankClientTestData {
     public static final String             MASKED_JSON        =
             "{\"card_number\":\"************8877\",\"expiry_date\":\"04/2027\",\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"***\"}";
     public static final UUID               PAYMENT_ID         = UUID.fromString("6f1c2f0e-3f0b-4c57-9a0e-6d1d5b0f8a11");
-    public static final Clock              CLOCK              = Clock.fixed(Instant.parse("2026-06-30T12:00:00Z"), ZoneOffset.UTC);
+    public static final Clock              CLOCK              =
+            Clock.fixed(Instant.parse("2026-06-30T12:00:00Z"), ZoneOffset.UTC);
     public static final BankPaymentRequest REQUEST            = BankPaymentRequest.builder()
             .cardNumber(CARD_NUMBER)
             .expiryDate(EXPIRY_DATE)

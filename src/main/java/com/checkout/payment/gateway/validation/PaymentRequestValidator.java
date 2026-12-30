@@ -27,7 +27,8 @@ public class PaymentRequestValidator {
     private static final String  INVALID_CARD_NUMBER  = "Card number must be 14 to 19 digits";
     private static final String  INVALID_EXPIRY_MONTH = "Expiry month must be between 1 and 12";
     private static final String  INVALID_EXPIRY_DATE  = "Expiry month and year must be in the future";
-    private static final String  INVALID_CURRENCY     = "Currency must be one of " + Arrays.toString(SupportedCurrency.values());
+    private static final String  INVALID_CURRENCY     =
+            "Currency must be one of " + Arrays.toString(SupportedCurrency.values());
     private static final String  INVALID_AMOUNT       =
             "Amount must be greater than 0 without leading zeros, in cents (1050) or with up to 2 decimals after a dot (10.50)";
     private static final String  INVALID_CVV          = "CVV must be 3 or 4 digits";

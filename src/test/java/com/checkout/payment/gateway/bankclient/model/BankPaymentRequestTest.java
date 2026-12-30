@@ -3,10 +3,7 @@ package com.checkout.payment.gateway.bankclient.model;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.MASKED_CARD_NUMBER;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.MASKED_CVV;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.REQUEST;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.REQUEST_JSON;
+import static com.checkout.payment.gateway.bankclient.BankClientTestData.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class BankPaymentRequestTest {

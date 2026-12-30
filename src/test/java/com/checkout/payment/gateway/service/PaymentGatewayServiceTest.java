@@ -60,7 +60,7 @@ class PaymentGatewayServiceTest {
             return BankPaymentResponse.builder().authorized(authorized).build();
         });
 
-        var payment  = service.processPayment(REQUEST, AMOUNT_IN_CENTS);
+        var payment = service.processPayment(REQUEST, AMOUNT_IN_CENTS);
         var expected = PostPaymentResponse.builder()
                 .id(payment.id())
                 .status(status)
@@ -85,7 +85,8 @@ class PaymentGatewayServiceTest {
 
         assertThatThrownBy(() -> service.processPayment(REQUEST, AMOUNT_IN_CENTS)).isSameAs(BANK_FAILURE);
         assertThat(bankCalls.keySet()).singleElement().satisfies(paymentId ->
-                assertThatThrownBy(() -> service.getPaymentById(paymentId)).isInstanceOf(EntityNotFoundException.class));
+                assertThatThrownBy(() -> service.getPaymentById(paymentId)).isInstanceOf(
+                        EntityNotFoundException.class));
     }
 
     private static Stream<Arguments> bankDecisions() {

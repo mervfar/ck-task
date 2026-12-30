@@ -41,7 +41,7 @@ public class RestBankClient implements IBankClient {
                 .createdAt(clock.instant())
                 .build();
         bankRequestLogRepository.add(requestLog);
-        var outcome   = requestLog.toBuilder();
+        var outcome = requestLog.toBuilder();
         var startedAt = System.nanoTime();
         try {
             return send(request, outcome);

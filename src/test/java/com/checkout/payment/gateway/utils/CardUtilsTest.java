@@ -17,7 +17,8 @@ class CardUtilsTest {
 
     @ParameterizedTest
     @MethodSource("cardNumbers")
-    void whenCardNumberIsGivenThenOnlyLastFourDigitsAreVisible(String cardNumber, String masked, String lastFourDigits) {
+    void whenCardNumberIsGivenThenOnlyLastFourDigitsAreVisible(String cardNumber, String masked,
+            String lastFourDigits) {
         assertThat(CardUtils.maskCardNumber(cardNumber)).isEqualTo(masked);
         assertThat(CardUtils.lastFourDigits(cardNumber)).isEqualTo(lastFourDigits);
     }
