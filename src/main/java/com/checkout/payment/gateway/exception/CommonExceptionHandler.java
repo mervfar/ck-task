@@ -22,7 +22,7 @@ public class CommonExceptionHandler {
 
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleEntityNotFoundException(EntityNotFoundException ex) {
-        log.warn("Record not found: {}", ex.getMessage());
+        log.error("Record not found: {}", ex.getMessage());
         return error(RECORD_NOT_FOUND, HttpStatus.NOT_FOUND);
     }
 
@@ -34,13 +34,13 @@ public class CommonExceptionHandler {
 
     @ExceptionHandler(PaymentValidationException.class)
     public ResponseEntity<RejectedPaymentResponse> handlePaymentValidationException(PaymentValidationException ex) {
-        log.warn("Payment rejected: {}", ex.getMessage());
+        log.error("Validation rejected: {}", ex.getMessage());
         return reject(ex.getErrors());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<RejectedPaymentResponse> handleHttpMessageNotReadableException() {
-        log.warn("Payment rejected: {}", UNREADABLE_REQUEST);
+    public ResponseEntity<RejectedPaymentResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex) {
+        log.error("JsonParser error: {}", ex.getMessage());
         return reject(List.of(UNREADABLE_REQUEST));
     }
 
