@@ -24,10 +24,12 @@ import org.springframework.test.web.client.match.MockRestRequestMatchers;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.aMapWithSize;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -119,6 +121,18 @@ class PaymentGatewayControllerTest {
     private static final String        CARD_AS_MONTH_REQUEST = "{\"expiry_month\":\"" + CARD_NUMBER + "\"}";
     private static final String        CARD_AS_YEAR_REQUEST  = "{\"expiry_year\":" + CARD_NUMBER + "}";
     private static final String        UNREADABLE_LOG        = "Unreadable request: ";
+    private static final String        API_DOCS_URL          = "/v3/api-docs";
+    private static final String        POST_RESPONSES_PATH   = "$.paths['/payment'].post.responses";
+    private static final String        GET_RESPONSES_PATH    = "$.paths['/payment/{id}'].get.responses";
+    private static final String        SCHEMA_PATH           = ".%s.content['application/json'].schema.$ref";
+    private static final String        SCHEMA_PREFIX         = "#/components/schemas/";
+    private static final Map<String, String> POST_SCHEMAS    = Map.of(
+            "201", "PostPaymentResponse",
+            "400", "RejectedPaymentResponse",
+            "502", "ErrorResponse");
+    private static final Map<String, String> GET_SCHEMAS     = Map.of(
+            "200", "PostPaymentResponse",
+            "404", "ErrorResponse");
     private static final String        INVALID_FIELDS_JSON   = """
             {
               "status": "Rejected",
@@ -231,6 +245,19 @@ class PaymentGatewayControllerTest {
         assertThat(output).contains(UNREADABLE_LOG).doesNotContain(CARD_NUMBER);
     }
 
+    @ParameterizedTest
+    @MethodSource("documentedResponses")
+    void whenApiDocsAreReadThenResponsesAreCorrect(String responsesPath, Map<String, String> schemas) throws Exception {
+        var apiDocs = mvc.perform(get(API_DOCS_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(responsesPath, aMapWithSize(schemas.size())));
+
+        for (var schema : schemas.entrySet()) {
+            apiDocs.andExpect(jsonPath(responsesPath + SCHEMA_PATH.formatted(schema.getKey()))
+                    .value(SCHEMA_PREFIX + schema.getValue()));
+        }
+    }
+
     private static Stream<Arguments> bankDecisions() {
         return Stream.of(
                 Arguments.of(VALID_REQUEST, BANK_AUTHORIZED, AUTHORIZED_JSON),
@@ -243,6 +270,12 @@ class PaymentGatewayControllerTest {
                 Arguments.of(EMPTY_JSON, INVALID_FIELDS_JSON),
                 Arguments.of(BROKEN_REQUEST, UNREADABLE_JSON),
                 Arguments.of(DECIMAL_MONTH_REQUEST, UNREADABLE_JSON));
+    }
+
+    private static Stream<Arguments> documentedResponses() {
+        return Stream.of(
+                Arguments.of(POST_RESPONSES_PATH, POST_SCHEMAS),
+                Arguments.of(GET_RESPONSES_PATH, GET_SCHEMAS));
     }
 
     private void bankReplies(HttpStatus status, String body) {
