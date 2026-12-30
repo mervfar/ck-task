@@ -4,7 +4,7 @@ import com.checkout.payment.gateway.bankclient.client.RestIBankClient;
 import com.checkout.payment.gateway.bankclient.exception.BankClientException;
 import com.checkout.payment.gateway.bankclient.model.BankRequestLog;
 import com.checkout.payment.gateway.bankclient.repository.BankRequestLogRepository;
-import com.checkout.payment.gateway.common.configuration.ApplicationConfiguration;
+import com.checkout.payment.gateway.configuration.ApplicationConfiguration;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;

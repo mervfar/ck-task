@@ -520,3 +520,23 @@ Running `./gradlew clean check` before each commit will catch this kind of probl
 The plan is saved as `AI-Support/plans/03-connect-bank-client.md`. Nothing is committed, and there are two new files to include: the plan and `BankRequestLogRepositoryTest`.
 
 Both main requirements of the challenge now work. The challenge also asks you to document your design decisions and assumptions, which fits the `reason.md` you mentioned earlier. Do you want to start on that next?
+
+---
+
+2026-12-30 02:04:39 EET  
+Question: we need to cleaup the code, we will do resoning later on. Now check our credit cart masking scope and extract it to common/utils. Do the same thing for a logic which returns last 4 digit of credit card  
+Answer: I moved both into a new `CardUtils` class in `common/utils`. `./gradlew clean check` passes with 100% coverage, and the behaviour is unchanged.
+
+| In `CardUtils` | What it does | Used by |
+|---|---|---|
+| `maskCardNumber` | `2222405343240012` → `************0012` | `BankPaymentRequest` |
+| `lastFourDigits` | `2222405343240012` → `0012` | `PaymentGatewayService`, and `maskCardNumber` itself |
+| `HIDDEN_VALUE` | `***`, for values we never show | `BankPaymentRequest` for the CVV, `PostPaymentRequest` for the card number and CVV |
+
+The "last 4" rule used to be written separately in `BankPaymentRequest` and `PaymentGatewayService`. Now it's in one place.
+
+`PostPaymentRequest` still hides the whole card number in `toString()` instead of showing the last four digits. It can be printed before validation, when the number may be missing or too short to mask safely.
+
+I added `CardUtilsTest` and moved the short card number case there from `BankPaymentRequestTest`.
+
+Nothing is committed, and `CardUtils` and `CardUtilsTest` are new files to include. We'll leave `reason.md` for later, as you said.

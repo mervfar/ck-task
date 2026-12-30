@@ -1,5 +1,6 @@
 package com.checkout.payment.gateway.bankclient.model;
 
+import com.checkout.payment.gateway.utils.CardUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 
@@ -11,15 +12,10 @@ public record BankPaymentRequest(
         int amount,
         String cvv) {
 
-    private static final int    VISIBLE_DIGITS = 4;
-    private static final String MASK           = "*";
-    private static final String MASKED_CVV     = "***";
-
     public BankPaymentRequest masked() {
-        var hiddenDigits = Math.max(cardNumber.length() - VISIBLE_DIGITS, 0);
         return toBuilder()
-                .cardNumber(MASK.repeat(hiddenDigits) + cardNumber.substring(hiddenDigits))
-                .cvv(MASKED_CVV)
+                .cardNumber(CardUtils.maskCardNumber(cardNumber))
+                .cvv(CardUtils.HIDDEN_VALUE)
                 .build();
     }
 

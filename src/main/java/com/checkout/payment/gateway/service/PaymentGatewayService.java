@@ -2,6 +2,7 @@ package com.checkout.payment.gateway.service;
 
 import com.checkout.payment.gateway.bankclient.client.IBankClient;
 import com.checkout.payment.gateway.bankclient.model.BankPaymentRequest;
+import com.checkout.payment.gateway.utils.CardUtils;
 import com.checkout.payment.gateway.enums.PaymentStatus;
 import com.checkout.payment.gateway.exception.EntityNotFoundException;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
@@ -19,7 +20,6 @@ import java.util.UUID;
 public class PaymentGatewayService {
 
     private static final String EXPIRY_DATE_FORMAT = "%02d/%04d";
-    private static final int    LAST_DIGITS        = 4;
 
     private final PaymentsRepository paymentsRepository;
     private final IBankClient        bankClient;
@@ -49,11 +49,10 @@ public class PaymentGatewayService {
     }
 
     private PostPaymentResponse toPayment(UUID paymentId, PaymentStatus status, PostPaymentRequest paymentRequest) {
-        var cardNumber = paymentRequest.cardNumber();
         return PostPaymentResponse.builder()
                 .id(paymentId)
                 .status(status)
-                .cardNumberLastFour(cardNumber.substring(cardNumber.length() - LAST_DIGITS))
+                .cardNumberLastFour(CardUtils.lastFourDigits(paymentRequest.cardNumber()))
                 .expiryMonth(paymentRequest.expiryMonth())
                 .expiryYear(paymentRequest.expiryYear())
                 .currency(paymentRequest.currency())

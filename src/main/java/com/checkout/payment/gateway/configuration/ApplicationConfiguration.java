@@ -1,4 +1,4 @@
-package com.checkout.payment.gateway.common.configuration;
+package com.checkout.payment.gateway.configuration;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;

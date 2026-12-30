@@ -1,5 +1,6 @@
 package com.checkout.payment.gateway.model;
 
+import com.checkout.payment.gateway.utils.CardUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 
@@ -15,12 +16,12 @@ public record PostPaymentRequest(
     @Override
     public String toString() {
         return "PostPaymentRequest{" +
-                "cardNumber=***" +
+                "cardNumber=" + CardUtils.HIDDEN_VALUE +
                 ", expiryMonth=" + expiryMonth +
                 ", expiryYear=" + expiryYear +
                 ", currency='" + currency + '\'' +
                 ", amount=" + amount +
-                ", cvv=***" +
+                ", cvv=" + CardUtils.HIDDEN_VALUE +
                 '}';
     }
 
