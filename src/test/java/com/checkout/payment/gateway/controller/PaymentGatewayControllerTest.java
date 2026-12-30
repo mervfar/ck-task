@@ -28,9 +28,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -47,7 +45,8 @@ class PaymentGatewayControllerTest {
     private static final String        CURRENCY              = "USD";
     private static final int           AMOUNT                = 10;
     private static final boolean       STRICT                = true;
-    private static final String        NOT_FOUND_JSON        = "{\"message\":\"The record that you are looking for was not found!\"}";
+    private static final String        NOT_FOUND_JSON        =
+            "{\"message\":\"The record that you are looking for was not found!\"}";
     private static final String        PAYMENT_JSON          = """
             {
               "id": "6f1c2f0e-3f0b-4c57-9a0e-6d1d5b0f8a11",

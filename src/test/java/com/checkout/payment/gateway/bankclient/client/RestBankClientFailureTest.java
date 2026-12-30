@@ -26,11 +26,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.CLOCK;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.MASKED_JSON;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.PAYMENTS_PATH;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.PAYMENT_ID;
-import static com.checkout.payment.gateway.bankclient.BankClientTestData.REQUEST;
+import static com.checkout.payment.gateway.bankclient.BankClientTestData.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -54,7 +50,8 @@ class RestBankClientFailureTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        bank = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), ANY_FREE_PORT), DEFAULT_BACKLOG);
+        bank = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), ANY_FREE_PORT),
+                DEFAULT_BACKLOG);
         bank.setExecutor(executor);
         bank.start();
         var baseUrl = LOCAL_URL + bank.getAddress().getPort();
@@ -74,7 +71,8 @@ class RestBankClientFailureTest {
 
     @ParameterizedTest
     @MethodSource("connectionFailures")
-    void whenConnectionFailsThenItIsLoggedAndRequestIsNotSentAgain(boolean bankHangs, Class<? extends Throwable> rootCause) {
+    void whenConnectionFailsThenItIsLoggedAndRequestIsNotSentAgain(boolean bankHangs,
+            Class<? extends Throwable> rootCause) {
         bankNeverAnswers(bankHangs);
 
         assertThatThrownBy(() -> bankClient.authorize(PAYMENT_ID, REQUEST))
@@ -91,7 +89,7 @@ class RestBankClientFailureTest {
     }
 
     private void assertFailedWithoutStatus() {
-        var actual   = bankRequestLogRepository.get(PAYMENT_ID);
+        var actual = bankRequestLogRepository.get(PAYMENT_ID);
         var expected = BankRequestLog.builder()
                 .paymentId(PAYMENT_ID)
                 .request(MASKED_JSON)
