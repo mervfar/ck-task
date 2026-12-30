@@ -71,3 +71,4 @@ The response and the bank request always use cents, whichever form was sent.
 ## Changes made during implementation
 
 - The amount pattern also checks that the amount is greater than 0, so `validateAmount` wasn't needed. The card number, amount and CVV now share one `validatePattern` method.
+- Amounts with leading zeros, such as `010.78`, are rejected. `0.50` is still accepted, because it is the normal way to write 50 cents.

@@ -68,11 +68,14 @@ class PaymentRequestValidatorTest {
     private static final String             EXPONENT_AMOUNT       = "1e3";
     private static final String             TOO_LARGE_AMOUNT      = "1000000000";
     private static final String             TOO_LARGE_DECIMAL     = "10000000.00";
+    private static final String             LEADING_ZERO_DECIMAL  = "010.78";
+    private static final String             LEADING_ZERO_AMOUNT   = "01050";
+    private static final String             DOUBLE_ZERO_DECIMAL   = "00.50";
     private static final String             CARD_NUMBER_ERROR     = "Card number must be 14 to 19 digits";
     private static final String             EXPIRY_MONTH_ERROR    = "Expiry month must be between 1 and 12";
     private static final String             EXPIRY_DATE_ERROR     = "Expiry month and year must be in the future";
     private static final String             CURRENCY_ERROR        = "Currency must be one of [USD, GBP, EUR]";
-    private static final String             AMOUNT_ERROR          = "Amount must be greater than 0, in cents (1050) or with up to 2 decimals after a dot (10.50)";
+    private static final String             AMOUNT_ERROR          = "Amount must be greater than 0 without leading zeros, in cents (1050) or with up to 2 decimals after a dot (10.50)";
     private static final String             CVV_ERROR             = "CVV must be 3 or 4 digits";
     private static final List<String>       ALL_ERRORS            =
             List.of(CARD_NUMBER_ERROR, EXPIRY_MONTH_ERROR, EXPIRY_DATE_ERROR, CURRENCY_ERROR, AMOUNT_ERROR, CVV_ERROR);
@@ -110,7 +113,7 @@ class PaymentRequestValidatorTest {
     @NullSource
     @ValueSource(strings = {EMPTY_AMOUNT, ZERO_AMOUNT, ZERO_DECIMAL, NEGATIVE_AMOUNT, THREE_DECIMALS, NO_DECIMALS_AFTER_DOT,
             NO_DIGITS_BEFORE_DOT, TWO_DOTS, COMMA_AMOUNT, THOUSANDS_AMOUNT, CURRENCY_SIGN, EXPONENT_AMOUNT, TOO_LARGE_AMOUNT,
-            TOO_LARGE_DECIMAL})
+            TOO_LARGE_DECIMAL, LEADING_ZERO_DECIMAL, LEADING_ZERO_AMOUNT, DOUBLE_ZERO_DECIMAL})
     void whenAmountIsInvalidThenItsErrorIsThrown(String amount) {
         var request = VALID_REQUEST.toBuilder().amount(amount).build();
 

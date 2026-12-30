@@ -117,7 +117,7 @@ class PaymentGatewayControllerTest {
                 "Expiry month must be between 1 and 12",
                 "Expiry month and year must be in the future",
                 "Currency must be one of [USD, GBP, EUR]",
-                "Amount must be greater than 0, in cents (1050) or with up to 2 decimals after a dot (10.50)",
+                "Amount must be greater than 0 without leading zeros, in cents (1050) or with up to 2 decimals after a dot (10.50)",
                 "CVV must be 3 or 4 digits"
               ]
             }

@@ -19,7 +19,7 @@ public class PaymentRequestValidator {
 
     private static final Pattern CARD_NUMBER_PATTERN  = Pattern.compile("[0-9]{14,19}");
     private static final Pattern AMOUNT_PATTERN       =
-            Pattern.compile("(?=.*[1-9])([0-9]{1,9}|[0-9]{1,7}\\.[0-9]{1,2})");
+            Pattern.compile("(?=.*[1-9])([1-9][0-9]{0,8}|(0|[1-9][0-9]{0,6})\\.[0-9]{1,2})");
     private static final Pattern CVV_PATTERN          = Pattern.compile("[0-9]{3,4}");
     private static final int     FIRST_MONTH          = 1;
     private static final int     LAST_MONTH           = 12;
@@ -29,7 +29,7 @@ public class PaymentRequestValidator {
     private static final String  INVALID_EXPIRY_DATE  = "Expiry month and year must be in the future";
     private static final String  INVALID_CURRENCY     = "Currency must be one of " + Arrays.toString(SupportedCurrency.values());
     private static final String  INVALID_AMOUNT       =
-            "Amount must be greater than 0, in cents (1050) or with up to 2 decimals after a dot (10.50)";
+            "Amount must be greater than 0 without leading zeros, in cents (1050) or with up to 2 decimals after a dot (10.50)";
     private static final String  INVALID_CVV          = "CVV must be 3 or 4 digits";
 
     private final Clock clock;

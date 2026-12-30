@@ -637,3 +637,28 @@ I also sent these amounts to the running app:
 - **New maximum amount:** $9,999,999.99.
 
 The plan is saved as `AI-Support/plans/05-decimal-amounts.md`. Nothing is committed, and `AmountUtils`, its test and the plan are new files to include.
+
+---
+
+2026-12-30 03:28:19 EET  
+Question: check this payload, { "card_number": "012345678901234", "expiry_month": 1, "expiry_year": 2027, "currency": "USD", "amount": "010.78", "cvv": "123" }, it responds without any validator exception. amout starting 0 should not pass.  
+Answer: Fixed: your payload now returns 400. The amount pattern checked the digits and the dot, but it didn't check for zeros at the start.
+
+```
+Amount must be greater than 0 without leading zeros, in cents (1050) or with up to 2 decimals after a dot (10.50)
+```
+
+I tested your payload with different amounts on the running app:
+
+| Amount | Result |
+|---|---|
+| `"010.78"`, `"01050"`, `"00.50"` | 400 |
+| `"10.78"` | 201, 1078 cents |
+| `0.50` | 201, 50 cents |
+| `1050` | 201, 1050 cents |
+
+**I kept `0.50` valid,** even though it starts with 0, because it's the normal way to write 50 cents. If you want to reject that too, tell me, but then merchants could only send amounts under $1 as cents (`50`).
+
+**The card number `012345678901234` still passes.** It has 15 digits, and the challenge only asks for 14 to 19 digits, so a zero at the start is allowed there.
+
+I added the three rejected amounts to the validator tests. `./gradlew clean check` passes with 95 tests and 100% coverage, and nothing is committed.
