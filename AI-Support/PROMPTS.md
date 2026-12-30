@@ -700,3 +700,213 @@ Answer: All 7 fixes are in, and the test classes now follow the same structure a
 7. **New test:** `PaymentsRepositoryTest` checks the error for an unknown payment, like the test for the bank log repository.
 
 Only test files and the prompt log changed, and nothing is committed. When you commit, include the new folders: Git will show the four moved tests as deleted files plus new ones until you stage them.
+
+---
+
+2026-12-30 03:41:56 EET  
+Question: now lets work on reason.md file  
+Answer: I wrote `AI-Support/reason.md`, but checking it turned up a problem in the code: **a malformed request can put a full card number in the app log.**
+
+Commit `58e2a46` changed `CommonExceptionHandler` to log the JSON parser's own error text, and that text repeats the value it couldn't read. I sent three malformed requests to the running app, and all three put the test card number in the log, for example:
+
+```
+JsonParser error: JSON parse error: Unrecognized token 'X2222405343248877'
+```
+
+This breaks rule 19 (protect card data). The fix is to log only the type of error, not its text. I haven't changed your code, and `reason.md` lists this as an open problem for now.
+
+**What `reason.md` covers**
+- What we built, and how a payment moves through the app
+- How we worked with AI, including where you corrected it
+- All 29 commits in six steps, with what we did and why
+- Design decisions, assumptions, known limits and how we checked the result
+
+**Please check these parts, because a reviewer will notice them**
+- **AI use:** it says openly that you planned and reviewed while the AI wrote much of the code.
+- **Simulator port:** the README says not to change `imposters/`, but we moved the port from 8080 to 8082. I explained why under Assumptions.
+- **Your reasons:** for commits you made yourself, such as `cd2ac1a` and `58e2a46`, I worked out the reason from the changes. Correct them if I got any wrong.
+
+It includes the formatting commit you made while I was writing (`7ff93e3`). All 96 tests pass. `reason.md` and the prompt log are not committed yet.
+
+Should I change `CommonExceptionHandler` to log only the error type for unreadable requests, add a test for it, and remove the open problem from `reason.md`?
+
+---
+
+2026-12-30 03:47:00 EET  
+Question: yes log only the error type and add a test  
+Answer: Fixed: a malformed request no longer puts a card number in the log. `CommonExceptionHandler` now logs only the type of error:
+
+```
+Unreadable request: InvalidFormatException
+```
+
+- **Test:** the new test in `PaymentGatewayControllerTest` sends three malformed requests with a card number: without quotes, as the month and as the year. It checks that the number never reaches the log. All three cases failed with the old logging and pass now.
+- **Full check:** `./gradlew clean check` passes with 99 tests and 100% coverage.
+- **Running app:** I sent the same kinds of malformed requests and an empty body. All returned 400, and the card number wasn't in the log.
+
+In `reason.md`, I removed the open problem and added this as a design decision.
+
+Nothing is committed. The changed files are `CommonExceptionHandler`, `PaymentGatewayControllerTest`, `PROMPTS.md` and the new `reason.md`.
+
+---
+
+2026-12-30 10:00:10 EET  
+Question: now update the README.md file for the final submission  
+Answer: `README.md` is ready for the final submission. It replaces the template's candidate instructions with a guide to your solution:
+
+- How to run and test it, with an example request you can copy
+- The two endpoints, their field rules and their responses
+- How it works, key decisions, assumptions and limits
+- What we changed in the template, and how AI was used, with links to `reason.md`, the prompt log, the plans and the rules
+
+**What I checked**
+- `./gradlew clean check` passes on JDK 17, the version the challenge asks for, with 99 tests and 100% coverage. Earlier runs used JDK 21.
+- The app starts with `bootRun`, and Swagger UI opens.
+- Authorized, declined, bank failure, invalid, found and unknown payments all return what the README says.
+
+**Before you submit**
+1. **`.editorconfig` is missing.** The template's README said not to change it, but it was never in this repo, not even in the first commit. Copy it from the original template if you have it. I left it out of the new README.
+2. **Swagger shows 200 for `POST /payment`,** but the app returns 201, and 400 and 502 aren't listed. The README has the correct statuses. Fixing Swagger needs a few annotations on the controller.
+3. **Commit the new files.** `AI-Support/reason.md` isn't in Git yet, and the README links to it.
+4. **The prompt log shows your computer's user name.** Line 164 of `PROMPTS.md` has a full path from your home folder, which includes your company's name. I left it because the log is word for word, but you may want to shorten it.
+
+Only `README.md` and the prompt log changed in this step, and nothing is committed.
+
+Should I add the correct response statuses to Swagger?
+
+---
+
+2026-12-30 10:04:52 EET  
+Question: yes add the correct response statuses to swagger  
+Answer: Swagger now shows the statuses the app really returns, each with a description and the correct response body:
+
+| Endpoint | Status | Body |
+|---|---|---|
+| `POST /payment` | 201 | The payment |
+| | 400 | `Rejected` with the list of errors |
+| | 502 | Error message with the payment ID |
+| `GET /payment/{id}` | 200 | The payment |
+| | 404 | Error message |
+
+**What changed**
+- **`PaymentGatewayController`** has `@ApiResponse` annotations. The app itself behaves as before.
+- **`application.properties`** has one new setting, so Swagger shows the responses as `application/json` instead of `*/*`.
+- **`PaymentGatewayControllerTest`** checks that both endpoints list exactly these statuses and bodies.
+- **`reason.md`** has the new number of tests.
+
+`./gradlew clean check` passes with 101 tests and 100% coverage. I also checked the API docs in the running app, and they match the table.
+
+Nothing is committed. Before you submit, remember to commit the new `AI-Support/reason.md`, and decide about the missing `.editorconfig` and the folder path on line 164 of `PROMPTS.md`.
+
+---
+
+2026-12-30 10:09:05 EET  
+Question: what about "A bank failure is never shown as Declined. After a timeout, the bank may still have charged the card.". explain and give an example  
+Answer: `Declined` means the bank answered and said no, so no money moved. After a timeout we have no answer, so we don't know whether the bank charged the card. Showing `Declined` would claim something we don't know.
+
+**Example:** a customer buys shoes for £50.
+
+1. The gateway sends the payment to the bank.
+2. The bank charges the card £50, but its answer is slow or gets lost.
+3. After 10 seconds the gateway stops waiting.
+
+| | If we returned `Declined` | What we do: return 502 |
+|---|---|---|
+| The merchant thinks | "No money was taken" | "The result is unknown" |
+| The merchant does | Asks the customer to pay again | Checks with the bank first, using the payment ID |
+| The customer pays | **£100 for one pair of shoes** | £50 |
+
+The gateway returns this instead of a payment status:
+
+```json
+{ "message": "Bank call failed for payment 0b6289bc-30e6-4059-a59a-d9bb63a3bada" }
+```
+
+**The same applies to other bank failures.** For a 503 or an unreadable answer, the bank may not have charged the card, but we can't be sure. All of them return 502.
+
+**In the code:** `RestBankClient` throws `BankClientException`, so `PaymentGatewayService` never reaches the line that sets `AUTHORIZED` or `DECLINED`. `CommonExceptionHandler` then returns the 502.
+
+**What is still missing:** the failed payment isn't stored, so `GET /payment/{id}` returns 404 for it. The merchant can't check the result through our API, and the simulator has no way to look up a payment either. A real gateway would store it as "unknown" and ask the bank for the result later. This is listed under the limits in the README and `reason.md`.
+
+---
+
+2026-12-30 10:15:10 EET  
+Question: are we already storing timedout requeusts ?  
+Answer: Yes, but only in the bank log, not as a payment.
+
+| Where | Timed-out request stored? | Who can read it |
+|---|---|---|
+| `BankRequestLogRepository` (bank log) | Yes | Only code inside the app. No endpoint shows it |
+| `PaymentsRepository` (payments) | No | `GET /payment/{id}` returns 404 |
+
+For a timeout, the bank log entry has:
+
+- the payment ID, the same one the merchant gets in the 502 message
+- the request, with the card number masked and the CVV hidden
+- the error message, how long the call took and when it started
+- no response and no HTTP status, because the bank never answered
+
+The entry is saved before the call and updated after it, so it exists even if the call never finishes. Like the payments, it is only in memory and is lost on restart.
+
+**A correction to my last answer:** I said the merchant could check with the bank using the payment ID. That's wrong, because we never send our payment ID to the bank. The simulator's request has no field for it. In practice, the merchant would have to ask us, and we would match the payment with the bank by time, amount and the last four digits.
+
+**If you want merchants to see these payments,** we could also store them in `PaymentsRepository` with a new status, such as `Unknown`, so `GET /payment/{id}` would find them. The challenge only defines `Authorized`, `Declined` and `Rejected`, so I recommend leaving it as it is. The README and `reason.md` already list this as a limit.
+
+---
+
+2026-12-30 10:19:52 EET  
+Question: ok leave it as it is, otherwise its gonna be over-engineered which I dont want to go for it. Now check reason.md and readme.md again and see if there are some missing parts, if so update them  
+Answer: I left the payment storage as it is. Both files had missing parts, and I've added them.
+
+**`reason.md`**
+- A new step 7 with your two latest commits: the card number logging fix (`a5d9072`) and the Swagger statuses (`d28a3f1`)
+- Your decision not to add an `Unknown` status, and why
+- Why we can't ask the bank about a failed payment by ID
+- The missing amount rules: no leading zeros, at most two decimals, no rounding, and responses always in cents
+
+**`README.md`**
+- The full amount rules
+- Example responses for 502 and 404
+- The settings and their defaults, and where the currencies are
+- Rejected requests are not stored, and there is no status for an unknown result
+- A note that `.editorconfig` is not in this repository. If you add the file, remove this note.
+
+I compared both files with the code and all the commits. `./gradlew clean check` passes on JDK 17 with 101 tests and 100% coverage.
+
+**One mismatch I didn't change:** rule 14 in `RULES.md` says to log the merchant's mistakes as `warn` and bank failures as `error`. Since your commit `58e2a46`, `CommonExceptionHandler` logs everything as `error`. A reviewer who reads the rules may notice. I recommend changing the code back to `warn`, so that `error` only means something is wrong on our side or the bank's.
+
+**Before you submit:** commit `AI-Support/reason.md`, which is still not in Git, and decide about the folder path on line 164 of `PROMPTS.md`.
+
+Should I change the log level to `warn` for unknown payment IDs, invalid requests and unreadable requests?
+
+---
+
+2026-12-30 10:46:24 EET  
+Question: yes change the log level to warn for those  
+Answer: Done. `CommonExceptionHandler` now follows rule 14:
+
+| Case | Status | Log level |
+|---|---|---|
+| Unknown payment ID | 404 | `warn` |
+| Invalid request | 400 | `warn` |
+| Unreadable request | 400 | `warn` |
+| Bank failure | 502 | `error` (unchanged) |
+
+Only the log level changed, so the API responses are the same. `./gradlew clean check` passes on JDK 17 with 101 tests and 100% coverage, and the test logs show the new levels.
+
+`README.md` and `reason.md` don't mention log levels, so they needed no update. Nothing is committed.
+
+**Left before you submit:** commit your changes, including the new `AI-Support/reason.md` if it isn't in Git yet, and decide about the folder path on line 164 of `PROMPTS.md`.
+
+---
+
+2026-12-30 10:49:38 EET  
+Question: ok I not gonna change log levels and we are finishing coding here to prevent over engineering  
+Answer: Agreed, coding is finished. You have already undone the log level change, so the code is the same as your last commit (`d28a3f1`). That version passed `./gradlew clean check` on JDK 17 with 101 tests and 100% coverage.
+
+**Left before you submit**
+1. **Commit three files:** `README.md`, `AI-Support/PROMPTS.md` and the new `AI-Support/reason.md`. The README links to `reason.md`, so it must be included.
+2. **Optional, rule 14 in `RULES.md`:** it still asks for `warn` for the merchant's mistakes, but the code uses `error`. Deleting that one sentence makes them match, with no code change.
+3. **Optional, line 164 of `PROMPTS.md`:** it shows your home folder path, which includes your company's name.
+
+I changed nothing except the prompt log this time.
