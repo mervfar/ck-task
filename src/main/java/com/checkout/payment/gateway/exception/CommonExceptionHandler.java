@@ -41,7 +41,7 @@ public class CommonExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<RejectedPaymentResponse> handleHttpMessageNotReadableException(
             HttpMessageNotReadableException ex) {
-        log.error("JsonParser error: {}", ex.getMessage());
+        log.error("Unreadable request: {}", ex.getMostSpecificCause().getClass().getSimpleName());
         return reject(List.of(UNREADABLE_REQUEST));
     }
 

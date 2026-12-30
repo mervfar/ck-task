@@ -6,13 +6,17 @@ import com.checkout.payment.gateway.repository.PaymentsRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -23,6 +27,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -32,6 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@ExtendWith(OutputCaptureExtension.class)
 class PaymentGatewayControllerTest {
 
     private static final String        PAYMENT_URL           = "/payment/{id}";
@@ -108,6 +114,11 @@ class PaymentGatewayControllerTest {
     private static final String        EMPTY_JSON            = "{}";
     private static final String        BROKEN_REQUEST        = "{\"card_number\":";
     private static final String        DECIMAL_MONTH_REQUEST = "{\"expiry_month\":4.5}";
+    private static final String        CARD_NUMBER           = "2222405343248877";
+    private static final String        UNQUOTED_CARD_REQUEST = "{\"card_number\":X" + CARD_NUMBER + "}";
+    private static final String        CARD_AS_MONTH_REQUEST = "{\"expiry_month\":\"" + CARD_NUMBER + "\"}";
+    private static final String        CARD_AS_YEAR_REQUEST  = "{\"expiry_year\":" + CARD_NUMBER + "}";
+    private static final String        UNREADABLE_LOG        = "Unreadable request: ";
     private static final String        INVALID_FIELDS_JSON   = """
             {
               "status": "Rejected",
@@ -208,6 +219,16 @@ class PaymentGatewayControllerTest {
         mvc.perform(post(PAYMENTS_URL).contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().json(expected, STRICT));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {UNQUOTED_CARD_REQUEST, CARD_AS_MONTH_REQUEST, CARD_AS_YEAR_REQUEST})
+    void whenRequestIsUnreadableThenCardNumberIsNotLogged(String request, CapturedOutput output) throws Exception {
+        mvc.perform(post(PAYMENTS_URL).contentType(MediaType.APPLICATION_JSON).content(request))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json(UNREADABLE_JSON, STRICT));
+
+        assertThat(output).contains(UNREADABLE_LOG).doesNotContain(CARD_NUMBER);
     }
 
     private static Stream<Arguments> bankDecisions() {
