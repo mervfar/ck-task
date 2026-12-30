@@ -662,3 +662,41 @@ I tested your payload with different amounts on the running app:
 **The card number `012345678901234` still passes.** It has 15 digits, and the challenge only asks for 14 to 19 digits, so a zero at the start is allowed there.
 
 I added the three rejected amounts to the validator tests. `./gradlew clean check` passes with 95 tests and 100% coverage, and nothing is committed.
+
+---
+
+2026-12-30 03:35:00 EET  
+Question: now for the test classes, are they following the same structure  like we have fixed for the code classes ?  
+Answer: Mostly, but not completely. The tests for `controller`, `service`, `model`, `enums`, `utils` and `validation` sit in the same packages as their code, and all test names follow the same `when…Then…` style. I found these differences:
+
+| # | Difference | Fix I suggest |
+|---|---|---|
+| 1 | All `bankclient` tests are in one flat package, but the code uses `client`, `model` and `repository` (rule 7) | Move each test to the package of the class it tests |
+| 2 | `BankClientTestData` has a hand-written private constructor, but our util classes use `@UtilityClass` (rule 14) | Use `@UtilityClass`, and make it public so the moved tests can use it |
+| 3 | `PaymentGatewayServiceTest` has its values inline in `@CsvSource`, and `RestBankClientTest` has an inline `true` for strict JSON (rule 16) | Use `@MethodSource` and a `STRICT` constant, like the controller test |
+| 4 | Exceptions are checked with JUnit's `assertThrows` in two classes and AssertJ in the others | Use AssertJ everywhere |
+| 5 | `PaymentGatewayControllerTest` has its helper method before the test data methods, but the other classes have it after them | Use the same order: tests, test data methods, helpers |
+| 6 | Two fields are misaligned in both `RestBankClient` test classes | Align them again |
+| 7 | `BankRequestLogRepository` has its own test, but `PaymentsRepository` is only tested through the service and controller | Add a small `PaymentsRepositoryTest` with the same pattern |
+
+**I would leave the repeated test values alone.** Some, like the card number and payment ID, appear in several test classes. Sharing them would connect unrelated tests, so changing a value for one could break another.
+
+None of this changes what the app does, and I haven't changed any tests yet.
+
+Should I apply all 7 fixes to the test classes?
+
+---
+
+2026-12-30 03:35:54 EET  
+Question: yes apply all 7 fixes to the test classes  
+Answer: All 7 fixes are in, and the test classes now follow the same structure as the code. `./gradlew clean check` passes with 96 tests and 100% coverage.
+
+1. **Packages:** the `bankclient` tests moved to `bankclient/client`, `bankclient/model` and `bankclient/repository`. `BankClientTestData` stays in `bankclient`, because all of them use it.
+2. **Test data class:** `BankClientTestData` is now public and uses `@UtilityClass`.
+3. **Inline values:** `PaymentGatewayServiceTest` uses `@MethodSource`, and `RestBankClientTest` has a `STRICT` constant.
+4. **Exception checks:** all test classes now use AssertJ.
+5. **Order:** `PaymentGatewayControllerTest` now has its tests first, then test data methods, then helpers.
+6. **Alignment:** the fields in both `RestBankClient` test classes are aligned again.
+7. **New test:** `PaymentsRepositoryTest` checks the error for an unknown payment, like the test for the bank log repository.
+
+Only test files and the prompt log changed, and nothing is committed. When you commit, include the new folders: Git will show the four moved tests as deleted files plus new ones until you stage them.

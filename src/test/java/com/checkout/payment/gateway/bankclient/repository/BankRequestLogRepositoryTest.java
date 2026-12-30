@@ -1,6 +1,5 @@
-package com.checkout.payment.gateway.bankclient;
+package com.checkout.payment.gateway.bankclient.repository;
 
-import com.checkout.payment.gateway.bankclient.repository.BankRequestLogRepository;
 import com.checkout.payment.gateway.exception.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 

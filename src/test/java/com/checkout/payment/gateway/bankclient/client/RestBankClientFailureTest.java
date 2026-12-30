@@ -1,6 +1,5 @@
-package com.checkout.payment.gateway.bankclient;
+package com.checkout.payment.gateway.bankclient.client;
 
-import com.checkout.payment.gateway.bankclient.client.RestBankClient;
 import com.checkout.payment.gateway.bankclient.exception.BankClientException;
 import com.checkout.payment.gateway.bankclient.model.BankRequestLog;
 import com.checkout.payment.gateway.bankclient.repository.BankRequestLogRepository;
@@ -50,7 +49,7 @@ class RestBankClientFailureTest {
 
     private final BankRequestLogRepository bankRequestLogRepository = new BankRequestLogRepository();
 
-    private HttpServer      bank;
+    private HttpServer     bank;
     private RestBankClient bankClient;
 
     @BeforeEach

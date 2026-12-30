@@ -11,11 +11,13 @@ import com.checkout.payment.gateway.model.PostPaymentResponse;
 import com.checkout.payment.gateway.repository.PaymentsRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -51,7 +53,7 @@ class PaymentGatewayServiceTest {
     private final Map<UUID, BankPaymentRequest> bankCalls = new HashMap<>();
 
     @ParameterizedTest
-    @CsvSource({"true, AUTHORIZED", "false, DECLINED"})
+    @MethodSource("bankDecisions")
     void whenBankDecidesThenPaymentIsStoredAndReturned(boolean authorized, PaymentStatus status) {
         var service = serviceWith((paymentId, request) -> {
             bankCalls.put(paymentId, request);
@@ -84,6 +86,12 @@ class PaymentGatewayServiceTest {
         assertThatThrownBy(() -> service.processPayment(REQUEST, AMOUNT_IN_CENTS)).isSameAs(BANK_FAILURE);
         assertThat(bankCalls.keySet()).singleElement().satisfies(paymentId ->
                 assertThatThrownBy(() -> service.getPaymentById(paymentId)).isInstanceOf(EntityNotFoundException.class));
+    }
+
+    private static Stream<Arguments> bankDecisions() {
+        return Stream.of(
+                Arguments.of(true, PaymentStatus.AUTHORIZED),
+                Arguments.of(false, PaymentStatus.DECLINED));
     }
 
     private static PaymentGatewayService serviceWith(IBankClient bankClient) {

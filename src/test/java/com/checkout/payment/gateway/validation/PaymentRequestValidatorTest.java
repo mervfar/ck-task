@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 class PaymentRequestValidatorTest {
 
@@ -163,7 +163,7 @@ class PaymentRequestValidatorTest {
     }
 
     private static List<String> validateAndGetErrors(PostPaymentRequest request) {
-        return assertThrows(PaymentValidationException.class, () -> validatorAt(JUNE_2026).validate(request)).getErrors();
+        return catchThrowableOfType(() -> validatorAt(JUNE_2026).validate(request), PaymentValidationException.class).getErrors();
     }
 
 }

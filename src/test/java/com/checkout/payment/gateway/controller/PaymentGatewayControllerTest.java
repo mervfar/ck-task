@@ -211,12 +211,6 @@ class PaymentGatewayControllerTest {
                 .andExpect(content().json(expected, STRICT));
     }
 
-    private void bankReplies(HttpStatus status, String body) {
-        bank.expect(requestTo(bankUrl + PAYMENTS_PATH))
-                .andExpect(MockRestRequestMatchers.content().json(BANK_REQUEST, STRICT))
-                .andRespond(withStatus(status).contentType(MediaType.APPLICATION_JSON).body(body));
-    }
-
     private static Stream<Arguments> bankDecisions() {
         return Stream.of(
                 Arguments.of(VALID_REQUEST, BANK_AUTHORIZED, AUTHORIZED_JSON),
@@ -229,6 +223,12 @@ class PaymentGatewayControllerTest {
                 Arguments.of(EMPTY_JSON, INVALID_FIELDS_JSON),
                 Arguments.of(BROKEN_REQUEST, UNREADABLE_JSON),
                 Arguments.of(DECIMAL_MONTH_REQUEST, UNREADABLE_JSON));
+    }
+
+    private void bankReplies(HttpStatus status, String body) {
+        bank.expect(requestTo(bankUrl + PAYMENTS_PATH))
+                .andExpect(MockRestRequestMatchers.content().json(BANK_REQUEST, STRICT))
+                .andRespond(withStatus(status).contentType(MediaType.APPLICATION_JSON).body(body));
     }
 
 }

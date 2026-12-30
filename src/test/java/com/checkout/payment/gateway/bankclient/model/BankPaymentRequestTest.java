@@ -1,4 +1,4 @@
-package com.checkout.payment.gateway.bankclient;
+package com.checkout.payment.gateway.bankclient.model;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
