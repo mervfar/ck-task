@@ -1,6 +1,6 @@
 package com.checkout.payment.gateway.bankclient;
 
-import com.checkout.payment.gateway.bankclient.client.RestIBankClient;
+import com.checkout.payment.gateway.bankclient.client.RestBankClient;
 import com.checkout.payment.gateway.bankclient.exception.BankClientException;
 import com.checkout.payment.gateway.bankclient.model.BankPaymentResponse;
 import com.checkout.payment.gateway.bankclient.model.BankRequestLog;
@@ -33,7 +33,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
-class RestIBankClientTest {
+class RestBankClientTest {
 
     private static final String BASE_URL            = "http://bank";
     private static final String PAYMENTS_URL        = BASE_URL + PAYMENTS_PATH;
@@ -48,13 +48,13 @@ class RestIBankClientTest {
     private final BankRequestLogRepository bankRequestLogRepository = new BankRequestLogRepository();
 
     private MockRestServiceServer bank;
-    private RestIBankClient       bankClient;
+    private RestBankClient       bankClient;
 
     @BeforeEach
     void setUp() {
         var restTemplate = new RestTemplateBuilder().rootUri(BASE_URL).build();
         bank       = MockRestServiceServer.bindTo(restTemplate).build();
-        bankClient = new RestIBankClient(restTemplate, new ObjectMapper(), bankRequestLogRepository, CLOCK);
+        bankClient = new RestBankClient(restTemplate, new ObjectMapper(), bankRequestLogRepository, CLOCK);
     }
 
     @ParameterizedTest
@@ -115,13 +115,13 @@ class RestIBankClientTest {
                 .response(response)
                 .httpStatus(status.value())
                 .errorMessage(errorMessage)
-                .durationMs(actual.getDurationMs())
+                .durationMs(actual.durationMs())
                 .createdAt(CLOCK.instant())
                 .build();
 
         bank.verify();
         assertThat(actual).isEqualTo(expected);
-        assertThat(actual.getDurationMs()).isNotNull();
+        assertThat(actual.durationMs()).isNotNull();
     }
 
 }

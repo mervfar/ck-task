@@ -1,6 +1,6 @@
 package com.checkout.payment.gateway.bankclient;
 
-import com.checkout.payment.gateway.bankclient.client.RestIBankClient;
+import com.checkout.payment.gateway.bankclient.client.RestBankClient;
 import com.checkout.payment.gateway.bankclient.exception.BankClientException;
 import com.checkout.payment.gateway.bankclient.model.BankRequestLog;
 import com.checkout.payment.gateway.bankclient.repository.BankRequestLogRepository;
@@ -35,7 +35,7 @@ import static com.checkout.payment.gateway.bankclient.BankClientTestData.REQUEST
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class RestIBankClientFailureTest {
+class RestBankClientFailureTest {
 
     private static final String   LOCAL_URL       = "http://localhost:";
     private static final int      ANY_FREE_PORT   = 0;
@@ -51,7 +51,7 @@ class RestIBankClientFailureTest {
     private final BankRequestLogRepository bankRequestLogRepository = new BankRequestLogRepository();
 
     private HttpServer      bank;
-    private RestIBankClient bankClient;
+    private RestBankClient bankClient;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -59,7 +59,7 @@ class RestIBankClientFailureTest {
         bank.setExecutor(executor);
         bank.start();
         var baseUrl = LOCAL_URL + bank.getAddress().getPort();
-        bankClient = new RestIBankClient(
+        bankClient = new RestBankClient(
                 new ApplicationConfiguration().restTemplate(new RestTemplateBuilder(), baseUrl, TIMEOUT, TIMEOUT),
                 new ObjectMapper(),
                 bankRequestLogRepository,
@@ -96,15 +96,15 @@ class RestIBankClientFailureTest {
         var expected = BankRequestLog.builder()
                 .paymentId(PAYMENT_ID)
                 .request(MASKED_JSON)
-                .errorMessage(actual.getErrorMessage())
-                .durationMs(actual.getDurationMs())
+                .errorMessage(actual.errorMessage())
+                .durationMs(actual.durationMs())
                 .createdAt(CLOCK.instant())
                 .build();
 
         assertThat(bankCalls).hasValue(ONE_CALL);
         assertThat(actual).isEqualTo(expected);
-        assertThat(actual.getErrorMessage()).contains(PAYMENTS_PATH);
-        assertThat(actual.getDurationMs()).isNotNull();
+        assertThat(actual.errorMessage()).contains(PAYMENTS_PATH);
+        assertThat(actual.durationMs()).isNotNull();
     }
 
     private void bankNeverAnswers(boolean bankHangs) {

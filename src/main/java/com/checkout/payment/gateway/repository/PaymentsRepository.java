@@ -1,5 +1,6 @@
 package com.checkout.payment.gateway.repository;
 
+import com.checkout.payment.gateway.exception.EntityNotFoundException;
 import com.checkout.payment.gateway.model.PostPaymentResponse;
 import org.springframework.stereotype.Repository;
 
@@ -17,8 +18,9 @@ public class PaymentsRepository {
         payments.put(payment.id(), payment);
     }
 
-    public Optional<PostPaymentResponse> get(UUID id) {
-        return Optional.ofNullable(payments.get(id));
+    public PostPaymentResponse get(UUID id) {
+        return Optional.ofNullable(payments.get(id))
+                .orElseThrow(() -> new EntityNotFoundException(id));
     }
 
 }

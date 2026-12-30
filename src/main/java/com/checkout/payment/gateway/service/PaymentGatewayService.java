@@ -4,7 +4,6 @@ import com.checkout.payment.gateway.bankclient.client.IBankClient;
 import com.checkout.payment.gateway.bankclient.model.BankPaymentRequest;
 import com.checkout.payment.gateway.utils.CardUtils;
 import com.checkout.payment.gateway.enums.PaymentStatus;
-import com.checkout.payment.gateway.exception.EntityNotFoundException;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
 import com.checkout.payment.gateway.model.PostPaymentResponse;
 import com.checkout.payment.gateway.repository.PaymentsRepository;
@@ -26,7 +25,7 @@ public class PaymentGatewayService {
 
     public PostPaymentResponse getPaymentById(UUID id) {
         log.debug("Requesting access to payment with ID {}", id);
-        return paymentsRepository.get(id).orElseThrow(() -> new EntityNotFoundException("Invalid ID: " + id));
+        return paymentsRepository.get(id);
     }
 
     public PostPaymentResponse processPayment(PostPaymentRequest paymentRequest) {

@@ -17,38 +17,40 @@ import java.util.List;
 @Slf4j
 public class CommonExceptionHandler {
 
+    private static final String RECORD_NOT_FOUND   = "The record that you are looking for was not found!";
     private static final String UNREADABLE_REQUEST = "Request body is not valid JSON or has a field of the wrong type";
 
     @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleException(EntityNotFoundException ex) {
-        log.error("EntityNotFoundException happened", ex);
-        return new ResponseEntity<>(new ErrorResponse("Page not found"),
-                HttpStatus.NOT_FOUND);
+    public ResponseEntity<ErrorResponse> handleEntityNotFoundException(EntityNotFoundException ex) {
+        log.warn("Record not found: {}", ex.getMessage());
+        return error(RECORD_NOT_FOUND, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(BankClientException.class)
     public ResponseEntity<ErrorResponse> handleBankClientException(BankClientException ex) {
-        log.error("BankClientException happened", ex);
-        return new ResponseEntity<>(new ErrorResponse(ex.getMessage()), HttpStatus.BAD_GATEWAY);
+        log.error("Bank call failed", ex);
+        return error(ex.getMessage(), HttpStatus.BAD_GATEWAY);
     }
 
     @ExceptionHandler(PaymentValidationException.class)
-    public ResponseEntity<RejectedPaymentResponse> handleValidationException(PaymentValidationException ex) {
-        log.error("PaymentValidationException happened", ex);
+    public ResponseEntity<RejectedPaymentResponse> handlePaymentValidationException(PaymentValidationException ex) {
+        log.warn("Payment rejected: {}", ex.getMessage());
         return reject(ex.getErrors());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<RejectedPaymentResponse> handleUnreadableRequest() {
+    public ResponseEntity<RejectedPaymentResponse> handleHttpMessageNotReadableException() {
+        log.warn("Payment rejected: {}", UNREADABLE_REQUEST);
         return reject(List.of(UNREADABLE_REQUEST));
     }
 
+    private ResponseEntity<ErrorResponse> error(String message, HttpStatus status) {
+        var response = ErrorResponse.builder().message(message).build();
+        return new ResponseEntity<>(response, status);
+    }
+
     private ResponseEntity<RejectedPaymentResponse> reject(List<String> errors) {
-        log.warn("Payment rejected: {}", errors);
-        var response = RejectedPaymentResponse.builder()
-                .status(PaymentStatus.REJECTED)
-                .errors(errors)
-                .build();
+        var response = RejectedPaymentResponse.builder().status(PaymentStatus.REJECTED).errors(errors).build();
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 

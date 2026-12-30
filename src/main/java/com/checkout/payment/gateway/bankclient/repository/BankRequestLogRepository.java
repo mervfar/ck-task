@@ -15,11 +15,12 @@ public class BankRequestLogRepository {
     private final Map<UUID, BankRequestLog> requestLogs = new ConcurrentHashMap<>();
 
     public void add(BankRequestLog requestLog) {
-        requestLogs.put(requestLog.getPaymentId(), requestLog);
+        requestLogs.put(requestLog.paymentId(), requestLog);
     }
 
     public BankRequestLog get(UUID paymentId) {
-        return Optional.ofNullable(requestLogs.get(paymentId)).orElseThrow(() -> new EntityNotFoundException("Invalid ID: "+paymentId));
+        return Optional.ofNullable(requestLogs.get(paymentId))
+                .orElseThrow(() -> new EntityNotFoundException(paymentId));
     }
 
 }

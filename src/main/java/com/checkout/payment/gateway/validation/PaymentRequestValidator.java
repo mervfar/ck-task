@@ -2,6 +2,7 @@ package com.checkout.payment.gateway.validation;
 
 import com.checkout.payment.gateway.exception.PaymentValidationException;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 @Component
+@RequiredArgsConstructor
 public class PaymentRequestValidator {
 
     private static final Pattern CARD_NUMBER_PATTERN  = Pattern.compile("[0-9]{14,19}");
@@ -28,12 +30,8 @@ public class PaymentRequestValidator {
     private static final String  CURRENCY_SEPARATOR   = ",";
 
     private final Clock        clock;
+    @Value("${payment.supported-currencies}")
     private final List<String> supportedCurrencies;
-
-    public PaymentRequestValidator(Clock clock, @Value("${payment.supported-currencies}") List<String> supportedCurrencies) {
-        this.clock               = clock;
-        this.supportedCurrencies = supportedCurrencies;
-    }
 
     public void validate(PostPaymentRequest request) {
         var errors = new ArrayList<String>();

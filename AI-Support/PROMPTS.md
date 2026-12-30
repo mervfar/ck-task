@@ -540,3 +540,43 @@ The "last 4" rule used to be written separately in `BankPaymentRequest` and `Pay
 I added `CardUtilsTest` and moved the short card number case there from `BankPaymentRequestTest`.
 
 Nothing is committed, and `CardUtils` and `CardUtilsTest` are new files to include. We'll leave `reason.md` for later, as you said.
+
+---
+
+2026-12-30 02:22:44 EET  
+Question: not yet, we need to follow the same pattern everyplace, so if we are using lombok we should use it every class. if we are using builder on 1 class why we are not using on the other one. Every repository class should have same pattern when there is a not found exception. Lets go over them 1 by 1. Ask to  me for the cahnges.  
+Answer: All seven changes you approved are in. `./gradlew clean check` passes with 59 tests and 100% coverage, and I checked the main flows against your simulator.
+
+| # | Pattern | What changed |
+|---|---|---|
+| 1 | Not found | Both repositories now throw `EntityNotFoundException` from `get`. The "Invalid ID" text lives in the exception, so it's written once. |
+| 2 | Models | `ErrorResponse` and `BankRequestLog` are now records with `@Builder`, like the others. |
+| 3 | Constructors | `PaymentRequestValidator` uses `@RequiredArgsConstructor`. This needed a one-line `lombok.config` in the root folder. |
+| 4 | Exception handlers | All four use message constants, builders and one log line: `warn` for the merchant's mistakes, `error` for bank failures. |
+| 5 | Client name | `RestIBankClient` is now `RestBankClient`, and its tests are renamed too. |
+| 6 | JSON names | Responses use snake_case: `card_number_last_four`, `expiry_month`, `expiry_year`. |
+| 7 | Rules | "Follow the same pattern everywhere" is rule 14, and the old rules 14 to 21 each moved up by one. |
+
+**Good to know**
+- **Your new "record not found" message had broken one test.** I kept the message and updated the test.
+- **Response names changed for merchants.** Anyone already reading `cardNumberLastFour` would need to switch to the new name.
+- **The unreadable request handler doesn't log the exception itself.** Jackson's error text can include parts of the request, which could put a card number in the log.
+- **`PaymentModelTest` is now `PostPaymentRequestTest`,** because that's the only model left with its own `toString()` there.
+
+Nothing is committed. Include `lombok.config` when you commit, or the app won't start for others.
+
+**One rule no longer matches the code:** rule 7 says shared code goes in `common`, but you moved `configuration` and `utils` to the top level. I'd update the rule to match your structure.
+
+Do you want me to change rule 7 to say that shared code goes in top-level packages such as `configuration` and `utils`?
+
+---
+
+2026-12-30 02:39:26 EET  
+Question: yes change rule 7 to match the current structure  
+Answer: Rule 7 in `RULES.md` now describes the structure you have:
+
+> **Keep packages consistent.** The payment code and shared code use top-level packages such as `controller`, `service`, `model`, `configuration` and `utils`. Each external system has its own package with subpackages such as `client`, `model`, `repository` and `exception`, like `bankclient`.
+
+I changed a bit more than the shared code part. The old rule also said every domain gets its own package, but the payment classes are at the top level. The rule and the code now agree, so moving the payment classes is no longer an open task.
+
+Only `RULES.md` and the prompt log changed, and nothing is committed.

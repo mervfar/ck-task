@@ -4,6 +4,7 @@ import com.checkout.payment.gateway.bankclient.exception.BankClientException;
 import com.checkout.payment.gateway.bankclient.model.BankPaymentRequest;
 import com.checkout.payment.gateway.bankclient.model.BankPaymentResponse;
 import com.checkout.payment.gateway.bankclient.model.BankRequestLog;
+import com.checkout.payment.gateway.bankclient.model.BankRequestLog.BankRequestLogBuilder;
 import com.checkout.payment.gateway.bankclient.repository.BankRequestLogRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -21,7 +22,7 @@ import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
-public class RestIBankClient implements IBankClient {
+public class RestBankClient implements IBankClient {
 
     private static final String PAYMENTS_PATH    = "/payments";
     private static final String CALL_FAILED      = "Bank call failed for payment ";
@@ -40,28 +41,29 @@ public class RestIBankClient implements IBankClient {
                 .createdAt(clock.instant())
                 .build();
         bankRequestLogRepository.add(requestLog);
+        var outcome   = requestLog.toBuilder();
         var startedAt = System.nanoTime();
         try {
-            return send(request, requestLog);
+            return send(request, outcome);
         } catch (RestClientException | JsonProcessingException ex) {
-            requestLog.setErrorMessage(ex.getMessage());
+            outcome.errorMessage(ex.getMessage());
             throw new BankClientException(CALL_FAILED + paymentId, ex);
         } finally {
-            requestLog.setDurationMs(Duration.ofNanos(System.nanoTime() - startedAt).toMillis());
-            bankRequestLogRepository.add(requestLog);
+            outcome.durationMs(Duration.ofNanos(System.nanoTime() - startedAt).toMillis());
+            bankRequestLogRepository.add(outcome.build());
         }
     }
 
-    private BankPaymentResponse send(BankPaymentRequest request, BankRequestLog requestLog)
+    private BankPaymentResponse send(BankPaymentRequest request, BankRequestLogBuilder outcome)
             throws JsonProcessingException {
         try {
             var response = restTemplate.postForEntity(PAYMENTS_PATH, request, String.class);
-            requestLog.setHttpStatus(response.getStatusCode().value());
-            requestLog.setResponse(response.getBody());
+            outcome.httpStatus(response.getStatusCode().value());
+            outcome.response(response.getBody());
             return parse(response.getBody());
         } catch (RestClientResponseException ex) {
-            requestLog.setHttpStatus(ex.getStatusCode().value());
-            requestLog.setResponse(ex.getResponseBodyAsString());
+            outcome.httpStatus(ex.getStatusCode().value());
+            outcome.response(ex.getResponseBodyAsString());
             throw ex;
         }
     }

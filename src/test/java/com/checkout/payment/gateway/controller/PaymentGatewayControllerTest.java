@@ -47,14 +47,14 @@ class PaymentGatewayControllerTest {
     private static final String        CURRENCY              = "USD";
     private static final int           AMOUNT                = 10;
     private static final boolean       STRICT                = true;
-    private static final String        NOT_FOUND_JSON        = "{\"message\":\"Page not found\"}";
+    private static final String        NOT_FOUND_JSON        = "{\"message\":\"The record that you are looking for was not found!\"}";
     private static final String        PAYMENT_JSON          = """
             {
               "id": "6f1c2f0e-3f0b-4c57-9a0e-6d1d5b0f8a11",
               "status": "Authorized",
-              "cardNumberLastFour": "4321",
-              "expiryMonth": 12,
-              "expiryYear": 2024,
+              "card_number_last_four": "4321",
+              "expiry_month": 12,
+              "expiry_year": 2024,
               "currency": "USD",
               "amount": 10
             }
@@ -84,9 +84,9 @@ class PaymentGatewayControllerTest {
     private static final String        AUTHORIZED_JSON       = """
             {
               "status": "Authorized",
-              "cardNumberLastFour": "8877",
-              "expiryMonth": 4,
-              "expiryYear": 2099,
+              "card_number_last_four": "8877",
+              "expiry_month": 4,
+              "expiry_year": 2099,
               "currency": "GBP",
               "amount": 100
             }
@@ -94,9 +94,9 @@ class PaymentGatewayControllerTest {
     private static final String        DECLINED_JSON         = """
             {
               "status": "Declined",
-              "cardNumberLastFour": "8877",
-              "expiryMonth": 4,
-              "expiryYear": 2099,
+              "card_number_last_four": "8877",
+              "expiry_month": 4,
+              "expiry_year": 2099,
               "currency": "GBP",
               "amount": 100
             }
