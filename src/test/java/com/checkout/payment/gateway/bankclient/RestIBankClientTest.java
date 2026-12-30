@@ -108,7 +108,7 @@ class RestIBankClientTest {
     }
 
     private void assertLogged(HttpStatus status, String response, String errorMessage) {
-        var actual   = bankRequestLogRepository.get(PAYMENT_ID).orElseThrow();
+        var actual   = bankRequestLogRepository.get(PAYMENT_ID);
         var expected = BankRequestLog.builder()
                 .paymentId(PAYMENT_ID)
                 .request(MASKED_JSON)

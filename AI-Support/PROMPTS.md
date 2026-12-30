@@ -485,3 +485,38 @@ Answer: Spring throws it, not our code. It happens when Spring can't turn the re
 **How it differs from `PaymentValidationException`:** that one is ours. `PaymentRequestValidator` throws it when the JSON was read fine but the values are wrong, such as month 13.
 
 Without our handler, Spring would still return 400, but in its own error format instead of our `Rejected` response.
+
+---
+
+2026-12-30 01:49:55 EET  
+Question: now we will plan connecting processPayment to the bank client  
+Answer: `POST /payment` now calls the bank, stores the payment and returns its status, and `GET /payment/{id}` reads it back. `./gradlew clean check` passes with 59 tests and 100% coverage.
+
+I also ran the app against your simulator:
+
+| Card ending | POST | GET with the same ID |
+|---|---|---|
+| 7 | 201 `Authorized` | 200, same payment |
+| 8 | 201 `Declined` | 200, same payment |
+| 0 (bank returns 503) | 502 with the payment ID | 404, not stored |
+
+An invalid request still returns 400 `Rejected`. The app log had no card number or CVV in it.
+
+**What changed**
+- **`PaymentGatewayService`** builds the bank request, calls `IBankClient`, and stores the result.
+- **`CommonExceptionHandler`** returns 502 when the bank fails or times out.
+- **`PostPaymentResponse`** is now a record, and `cardNumberLastFour` is text, so a card ending in `0012` no longer shows as `12`. This also changes the GET response.
+- **`PaymentsRepository`** uses `ConcurrentHashMap`, so payments can be stored safely at the same time.
+- **`GetPaymentResponse`** is deleted.
+
+**Your last commit had broken the tests**
+
+Your cleanup commit (`cd2ac1a`) changed two things the tests relied on. I kept your changes and updated the tests:
+- `BankRequestLogRepository.get` now returns the log directly and throws if it's missing, so the tests didn't compile. I also added a small test for the missing case.
+- The currency error now reads `USD,GBP,EUR` without spaces. If that wasn't intended, change `CURRENCY_SEPARATOR` back to `", "` and I'll adjust the tests.
+
+Running `./gradlew clean check` before each commit will catch this kind of problem.
+
+The plan is saved as `AI-Support/plans/03-connect-bank-client.md`. Nothing is committed, and there are two new files to include: the plan and `BankRequestLogRepositoryTest`.
+
+Both main requirements of the challenge now work. The challenge also asks you to document your design decisions and assumptions, which fits the `reason.md` you mentioned earlier. Do you want to start on that next?

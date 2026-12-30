@@ -1,5 +1,6 @@
 package com.checkout.payment.gateway.exception;
 
+import com.checkout.payment.gateway.bankclient.exception.BankClientException;
 import com.checkout.payment.gateway.enums.PaymentStatus;
 import com.checkout.payment.gateway.model.ErrorResponse;
 import com.checkout.payment.gateway.model.RejectedPaymentResponse;
@@ -23,6 +24,12 @@ public class CommonExceptionHandler {
         log.error("EntityNotFoundException happened", ex);
         return new ResponseEntity<>(new ErrorResponse("Page not found"),
                 HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(BankClientException.class)
+    public ResponseEntity<ErrorResponse> handleBankClientException(BankClientException ex) {
+        log.error("BankClientException happened", ex);
+        return new ResponseEntity<>(new ErrorResponse(ex.getMessage()), HttpStatus.BAD_GATEWAY);
     }
 
     @ExceptionHandler(PaymentValidationException.class)

@@ -92,7 +92,7 @@ class RestIBankClientFailureTest {
     }
 
     private void assertFailedWithoutStatus() {
-        var actual   = bankRequestLogRepository.get(PAYMENT_ID).orElseThrow();
+        var actual   = bankRequestLogRepository.get(PAYMENT_ID);
         var expected = BankRequestLog.builder()
                 .paymentId(PAYMENT_ID)
                 .request(MASKED_JSON)

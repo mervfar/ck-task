@@ -4,23 +4,32 @@ import com.checkout.payment.gateway.enums.PaymentStatus;
 import com.checkout.payment.gateway.model.PostPaymentResponse;
 import com.checkout.payment.gateway.repository.PaymentsRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.test.web.client.match.MockRestRequestMatchers;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.UUID;
 import java.util.stream.Stream;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -32,7 +41,7 @@ class PaymentGatewayControllerTest {
     private static final UUID          PAYMENT_ID            = UUID.fromString("6f1c2f0e-3f0b-4c57-9a0e-6d1d5b0f8a11");
     private static final UUID          UNKNOWN_PAYMENT_ID    = UUID.fromString("a4b1f4c2-52c4-4a53-8f0b-0a4c1d3e9b22");
     private static final PaymentStatus STATUS                = PaymentStatus.AUTHORIZED;
-    private static final int           CARD_NUMBER_LAST_FOUR = 4321;
+    private static final String        CARD_NUMBER_LAST_FOUR = "4321";
     private static final int           EXPIRY_MONTH          = 12;
     private static final int           EXPIRY_YEAR           = 2024;
     private static final String        CURRENCY              = "USD";
@@ -43,14 +52,13 @@ class PaymentGatewayControllerTest {
             {
               "id": "6f1c2f0e-3f0b-4c57-9a0e-6d1d5b0f8a11",
               "status": "Authorized",
-              "cardNumberLastFour": 4321,
+              "cardNumberLastFour": "4321",
               "expiryMonth": 12,
               "expiryYear": 2024,
               "currency": "USD",
               "amount": 10
             }
             """;
-
     private static final String        VALID_REQUEST         = """
             {
               "card_number": "2222405343248877",
@@ -61,7 +69,41 @@ class PaymentGatewayControllerTest {
               "cvv": "012"
             }
             """;
-    private static final String        EMPTY_REQUEST         = "{}";
+    private static final String        PAYMENTS_PATH         = "/payments";
+    private static final String        BANK_REQUEST          = """
+            {
+              "card_number": "2222405343248877",
+              "expiry_date": "04/2099",
+              "currency": "GBP",
+              "amount": 100,
+              "cvv": "012"
+            }
+            """;
+    private static final String        BANK_AUTHORIZED       = "{\"authorized\":true,\"authorization_code\":\"code\"}";
+    private static final String        BANK_DECLINED         = "{\"authorized\":false,\"authorization_code\":\"\"}";
+    private static final String        AUTHORIZED_JSON       = """
+            {
+              "status": "Authorized",
+              "cardNumberLastFour": "8877",
+              "expiryMonth": 4,
+              "expiryYear": 2099,
+              "currency": "GBP",
+              "amount": 100
+            }
+            """;
+    private static final String        DECLINED_JSON         = """
+            {
+              "status": "Declined",
+              "cardNumberLastFour": "8877",
+              "expiryMonth": 4,
+              "expiryYear": 2099,
+              "currency": "GBP",
+              "amount": 100
+            }
+            """;
+    private static final String        MESSAGE_PATH          = "$.message";
+    private static final String        BANK_FAILURE_PATTERN  = "Bank call failed for payment [0-9a-f-]{36}";
+    private static final String        EMPTY_JSON            = "{}";
     private static final String        BROKEN_REQUEST        = "{\"card_number\":";
     private static final String        DECIMAL_REQUEST       = "{\"amount\":10.5}";
     private static final String        INVALID_FIELDS_JSON   = """
@@ -71,7 +113,7 @@ class PaymentGatewayControllerTest {
                 "Card number must be 14 to 19 digits",
                 "Expiry month must be between 1 and 12",
                 "Expiry month and year must be in the future",
-                "Currency must be one of USD, GBP, EUR",
+                "Currency must be one of USD,GBP,EUR",
                 "Amount must be a whole number greater than 0",
                 "CVV must be 3 or 4 digits"
               ]
@@ -90,17 +132,29 @@ class PaymentGatewayControllerTest {
     private ObjectMapper       objectMapper;
     @Autowired
     private PaymentsRepository paymentsRepository;
+    @Autowired
+    private RestTemplate       restTemplate;
+    @Value("${bank.base-url}")
+    private String             bankUrl;
+
+    private MockRestServiceServer bank;
+
+    @BeforeEach
+    void setUp() {
+        bank = MockRestServiceServer.bindTo(restTemplate).build();
+    }
 
     @Test
     void whenPaymentWithIdExistThenCorrectPaymentIsReturned() throws Exception {
-        var payment = new PostPaymentResponse();
-        payment.setId(PAYMENT_ID);
-        payment.setStatus(STATUS);
-        payment.setCardNumberLastFour(CARD_NUMBER_LAST_FOUR);
-        payment.setExpiryMonth(EXPIRY_MONTH);
-        payment.setExpiryYear(EXPIRY_YEAR);
-        payment.setCurrency(CURRENCY);
-        payment.setAmount(AMOUNT);
+        var payment = PostPaymentResponse.builder()
+                .id(PAYMENT_ID)
+                .status(STATUS)
+                .cardNumberLastFour(CARD_NUMBER_LAST_FOUR)
+                .expiryMonth(EXPIRY_MONTH)
+                .expiryYear(EXPIRY_YEAR)
+                .currency(CURRENCY)
+                .amount(AMOUNT)
+                .build();
 
         paymentsRepository.add(payment);
 
@@ -116,14 +170,33 @@ class PaymentGatewayControllerTest {
                 .andExpect(content().json(NOT_FOUND_JSON, STRICT));
     }
 
-    @Test
-    void whenPaymentRequestIsValidThenPaymentIdIsReturned() throws Exception {
-        var response = mvc.perform(post(PAYMENTS_URL).contentType(MediaType.APPLICATION_JSON).content(VALID_REQUEST))
-                .andExpect(status().isOk())
-                .andReturn()
-                .getResponse();
+    @ParameterizedTest
+    @MethodSource("bankDecisions")
+    void whenBankDecidesThenPaymentIsCreatedAndCanBeRead(String bankResponse, String expected) throws Exception {
+        bankReplies(HttpStatus.OK, bankResponse);
 
-        assertThat(objectMapper.readValue(response.getContentAsString(), UUID.class)).isNotNull();
+        var created = mvc.perform(post(PAYMENTS_URL).contentType(MediaType.APPLICATION_JSON).content(VALID_REQUEST))
+                .andExpect(status().isCreated())
+                .andExpect(content().json(expected))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        var paymentId = objectMapper.readValue(created, PostPaymentResponse.class).id();
+
+        mvc.perform(get(PAYMENT_URL, paymentId))
+                .andExpect(status().isOk())
+                .andExpect(content().json(created, STRICT));
+        bank.verify();
+    }
+
+    @Test
+    void whenBankFailsThen502IsReturnedWithPaymentId() throws Exception {
+        bankReplies(HttpStatus.SERVICE_UNAVAILABLE, EMPTY_JSON);
+
+        mvc.perform(post(PAYMENTS_URL).contentType(MediaType.APPLICATION_JSON).content(VALID_REQUEST))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath(MESSAGE_PATH, matchesPattern(BANK_FAILURE_PATTERN)));
+        bank.verify();
     }
 
     @ParameterizedTest
@@ -134,9 +207,21 @@ class PaymentGatewayControllerTest {
                 .andExpect(content().json(expected, STRICT));
     }
 
+    private void bankReplies(HttpStatus status, String body) {
+        bank.expect(requestTo(bankUrl + PAYMENTS_PATH))
+                .andExpect(MockRestRequestMatchers.content().json(BANK_REQUEST, STRICT))
+                .andRespond(withStatus(status).contentType(MediaType.APPLICATION_JSON).body(body));
+    }
+
+    private static Stream<Arguments> bankDecisions() {
+        return Stream.of(
+                Arguments.of(BANK_AUTHORIZED, AUTHORIZED_JSON),
+                Arguments.of(BANK_DECLINED, DECLINED_JSON));
+    }
+
     private static Stream<Arguments> rejectedRequests() {
         return Stream.of(
-                Arguments.of(EMPTY_REQUEST, INVALID_FIELDS_JSON),
+                Arguments.of(EMPTY_JSON, INVALID_FIELDS_JSON),
                 Arguments.of(BROKEN_REQUEST, UNREADABLE_JSON),
                 Arguments.of(DECIMAL_REQUEST, UNREADABLE_JSON));
     }

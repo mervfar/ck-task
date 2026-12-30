@@ -28,9 +28,9 @@ public class PaymentGatewayController {
     }
 
     @PostMapping("/payment")
-    public ResponseEntity<UUID> postPayment(@RequestBody PostPaymentRequest request) {
+    public ResponseEntity<PostPaymentResponse> postPayment(@RequestBody PostPaymentRequest request) {
         paymentRequestValidator.validate(request);
-        return new ResponseEntity<>(paymentGatewayService.processPayment(request), HttpStatus.OK);
+        return new ResponseEntity<>(paymentGatewayService.processPayment(request), HttpStatus.CREATED);
     }
 
 }
